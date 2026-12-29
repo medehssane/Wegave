@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نقابة الوكافة | منصة العمال غير الرسميين</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="logo.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --primary:#0a3d91; --primary-dark:#072a66; --primary-light:#dbeafe; --accent:#ff8a00;
+  --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b;
+  --border:#e2e8f0; --danger:#dc2626; --warn:#d97706; --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit;font-size:1rem}
+.hidden{display:none!important}
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:linear-gradient(135deg,#072a66 0%,#0a3d91 55%,#1d6fd8 100%)}
+.auth-card{width:100%;max-width:520px;background:#fff;border-radius:24px;padding:28px;
+  box-shadow:0 25px 60px rgba(0,0,0,.25);max-height:95vh;overflow-y:auto}
+.brand{display:flex;justify-content:center;margin-bottom:18px}
+.brand-logo{width:100%;max-width:300px;height:auto}
+.hdr-logo{height:46px;width:auto;display:block}
+.brand-emblem{width:56px;height:56px;flex-shrink:0}
+.brand h1{font-size:1.5rem;font-weight:800;color:var(--primary-dark);line-height:1.2}
+.brand p{font-size:.85rem;color:var(--muted)}
+.auth-tabs{display:flex;background:var(--bg);border-radius:12px;padding:5px;margin-bottom:20px}
+.auth-tabs button{flex:1;padding:11px;border-radius:9px;font-weight:700;color:var(--muted);transition:.2s}
+.auth-tabs button.active{background:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(10,61,145,.35)}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px;color:#334155}
+.field label .req{color:var(--danger)}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1.5px solid var(--border);
+  border-radius:11px;background:#fff;transition:.2s;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.field textarea{resize:vertical;min-height:90px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.upload-box{border:2px dashed var(--border);border-radius:12px;padding:14px;text-align:center;
+  transition:.2s;background:#fafafa;position:relative;overflow:hidden}
+.upload-box:hover{border-color:var(--primary);background:#eff6ff}
+.upload-box input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upload-box .ub-label{font-size:.85rem;color:var(--muted);font-weight:600}
+.upload-box img{width:100px;height:100px;object-fit:cover;border-radius:12px;margin-top:8px;
+  border:2px solid var(--primary-light)}
+.work-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.radio-card{display:flex;align-items:center;gap:10px;padding:14px;border:1.5px solid var(--border);
+  border-radius:12px;cursor:pointer;transition:.2s;background:#fff}
+.radio-card:hover{border-color:var(--primary);background:#eff6ff}
+.radio-card input[type=radio]{width:18px;height:18px;accent-color:var(--primary);cursor:pointer}
+.radio-card span{font-weight:600;font-size:.92rem}
+.radio-card:has(input:checked){border-color:var(--primary);background:var(--primary-light)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;
+  border-radius:12px;font-weight:700;font-size:1rem;transition:.2s;width:100%}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 6px 18px rgba(10,61,145,.35)}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px)}
+.btn-ghost{background:var(--bg);color:#334155}
+.btn-ghost:hover{background:#e2e8f0}
+.btn-danger{background:#fee2e2;color:var(--danger)}
+.btn-danger:hover{background:#fecaca}
+.btn-sm{padding:8px 14px;font-size:.85rem;width:auto;border-radius:9px}
+.btn-success{background:var(--primary-light);color:var(--primary-dark)}
+.btn-success:hover{background:#bfdbfe}
+.hint{background:#fef3c7;border:1px solid #fde68a;color:#92400e;border-radius:10px;
+  padding:12px 14px;font-size:.82rem;margin-top:14px;line-height:1.8}
+.app{max-width:1080px;margin:0 auto;padding:0 16px 60px}
+.header{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;
+  box-shadow:0 2px 12px rgba(0,0,0,.04)}
+.header-inner{max-width:1080px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;
+  justify-content:space-between;gap:12px}
+.hdr-brand{display:flex;align-items:center;gap:10px}
+.hdr-brand svg{width:38px;height:38px}
+.hdr-brand h2{font-size:1.1rem;font-weight:800;color:var(--primary-dark)}
+.hdr-user{display:flex;align-items:center;gap:10px}
+.avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--primary-light)}
+.avatar-ph{width:40px;height:40px;border-radius:50%;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;flex-shrink:0}
+.hdr-user .uname{font-weight:700;font-size:.9rem;line-height:1.2}
+.hdr-user .urole{font-size:.75rem;color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:16px 0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;padding:10px 18px;border-radius:11px;font-weight:700;font-size:.9rem;
+  background:#fff;color:var(--muted);border:1.5px solid var(--border);transition:.2s;position:relative}
+.tab:hover{border-color:var(--primary);color:var(--primary)}
+.tab.active{background:var(--primary);color:#fff;border-color:var(--primary);
+  box-shadow:0 6px 16px rgba(10,61,145,.3)}
+.tab .badge{position:absolute;top:-6px;left:-6px;background:var(--danger);color:#fff;
+  font-size:.7rem;font-weight:800;min-width:20px;height:20px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;padding:0 5px}
+.card{background:var(--card);border-radius:var(--radius);padding:20px;margin-bottom:16px;
+  box-shadow:0 2px 12px rgba(0,0,0,.05);border:1px solid var(--border)}
+.card-title{font-size:1.05rem;font-weight:800;margin-bottom:14px;display:flex;
+  align-items:center;gap:8px;color:var(--primary-dark)}
+.card-title svg{width:20px;height:20px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty svg{width:56px;height:56px;opacity:.4;margin-bottom:12px}
+.empty p{font-size:.95rem}
+.badge-pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:700}
+.bp-green{background:var(--primary-light);color:var(--primary-dark)}
+.bp-yellow{background:#fef3c7;color:#92400e}
+.bp-red{background:#fee2e2;color:#991b1b}
+.bp-blue{background:#dbeafe;color:#1e40af}
+.bp-purple{background:#ede9fe;color:#5b21b6}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:linear-gradient(135deg,#eff6ff,#eff6ff);border:1px solid var(--primary-light);
+  border-radius:14px;padding:16px;text-align:center}
+.stat .num{font-size:2rem;font-weight:800;color:var(--primary-dark);line-height:1}
+.stat .lbl{font-size:.82rem;color:var(--muted);margin-top:4px}
+.member-row{display:flex;gap:12px;padding:12px;border:1px solid var(--border);
+  border-radius:12px;margin-bottom:10px;align-items:flex-start;background:#fff}
+.member-row .m-info{flex:1;min-width:0}
+.member-row .m-name{font-weight:700;font-size:.95rem}
+.member-row .m-meta{font-size:.8rem;color:var(--muted);margin-top:2px;word-break:break-word}
+.member-row .m-actions{display:flex;gap:6px;flex-wrap:wrap}
+.sector-group{margin-bottom:18px}
+.sector-head{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--primary-dark);
+  padding:8px 12px;background:var(--primary-light);border-radius:10px;margin-bottom:10px;font-size:.92rem}
+.sector-head .count{background:#fff;border-radius:20px;padding:1px 10px;font-size:.8rem;
+  color:var(--primary-dark);font-weight:800}
+.announcement{border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;
+  background:#fff;transition:.2s}
+.announcement:hover{box-shadow:0 4px 16px rgba(0,0,0,.07)}
+.ann-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.ann-title{font-weight:800;font-size:1rem;color:var(--text)}
+.ann-body{font-size:.9rem;color:#334155;white-space:pre-wrap;margin-bottom:10px}
+.ann-meta{font-size:.78rem;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.ann-actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.apps-box{margin-top:12px;background:var(--bg);border-radius:10px;padding:12px}
+.apps-box .apps-title{font-weight:700;font-size:.85rem;margin-bottom:8px;color:var(--primary-dark)}
+.app-item{background:#fff;border-radius:8px;padding:10px;margin-bottom:6px;font-size:.85rem;
+  display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.app-item:last-child{margin-bottom:0}
+.poll{border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;background:#fff}
+.poll-q{font-weight:800;font-size:1rem;margin-bottom:14px}
+.poll-opt{display:block;width:100%;text-align:right;border:1.5px solid var(--border);
+  border-radius:10px;padding:11px 14px;margin-bottom:8px;font-weight:600;font-size:.9rem;
+  transition:.2s;background:#fff;position:relative;overflow:hidden}
+.poll-opt:hover:not(.voted):not(:disabled){border-color:var(--primary);background:#eff6ff}
+.poll-opt.voted{border-color:var(--primary);background:var(--primary-light);cursor:default}
+.poll-opt .fill{position:absolute;top:0;right:0;bottom:0;background:rgba(10,61,145,.13);z-index:0}
+.poll-opt .opt-text{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center}
+.poll-opt .pct{font-weight:800;color:var(--primary-dark)}
+.poll-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;
+  font-size:.8rem;color:var(--muted);flex-wrap:wrap;gap:8px}
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.6);display:flex;
+  align-items:center;justify-content:center;padding:20px;z-index:200;backdrop-filter:blur(3px)}
+.modal{background:#fff;border-radius:20px;padding:24px;max-width:440px;width:100%;
+  max-height:90vh;overflow-y:auto;box-shadow:0 25px 60px rgba(0,0,0,.3)}
+.modal h3{font-size:1.1rem;font-weight:800;margin-bottom:14px;color:var(--primary-dark)}
+.modal-img{width:100%;border-radius:12px;border:1px solid var(--border)}
+.modal .btn{margin-top:10px}
+.opt-row{display:flex;gap:8px;margin-bottom:8px}
+.opt-row input{flex:1;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;outline:none}
+.opt-row input:focus{border-color:var(--primary)}
+.opt-row button{width:42px;border-radius:10px;background:#fee2e2;color:var(--danger);
+  font-weight:800;font-size:1.1rem;flex-shrink:0}
+.assistant-card{border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;background:#fff}
+.assistant-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.perm-list{display:flex;flex-direction:column;gap:6px;background:var(--bg);padding:12px;border-radius:10px}
+.perm-list-display{background:var(--bg);padding:12px;border-radius:10px}
+.perm-item{display:flex;align-items:center;gap:10px;cursor:pointer;padding:8px;border-radius:8px;transition:.2s}
+.perm-item:hover{background:#fff}
+.perm-item input[type=checkbox]{width:18px;height:18px;cursor:pointer;accent-color:var(--primary);flex-shrink:0}
+.perm-item span{font-size:.88rem;color:#334155;font-weight:600}
+.pending-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.pending-card{background:#fff;border-radius:20px;padding:36px 28px;max-width:420px;text-align:center;
+  box-shadow:0 20px 50px rgba(0,0,0,.12)}
+.pending-card svg{width:72px;height:72px;margin-bottom:16px}
+.pending-card h2{font-size:1.3rem;font-weight:800;margin-bottom:8px}
+.pending-card p{color:var(--muted);font-size:.92rem;margin-bottom:18px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);
+  background:#0f172a;color:#fff;padding:13px 22px;border-radius:12px;font-weight:700;
+  font-size:.9rem;z-index:500;transition:.35s;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.ok{background:var(--primary)}
+.toast.err{background:var(--danger)}
+.loading{min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700}
+@media(max-width:600px){
+  .row2{grid-template-columns:1fr}
+  .work-options{grid-template-columns:1fr}
+  .hdr-brand h2{font-size:.95rem}
+  .auth-card{padding:22px}
+  .member-row{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">جاري التحميل...</div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ==================== SUPABASE INIT ==================== */
+const SUPABASE_URL = 'https://ptwgaatyshscccrrohvp.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB0d2dhYXR5c2hzY2NjcnJvaHZwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MDIxMDQsImV4cCI6MjExMzk3ODEwNH0.DLfSplPr13lWPPkm35jj438uDnGLJzTrU-tgPeitR38';
+
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* ==================== CONSTANTS ==================== */
+const EXPERIENCES = [
+  'خبرة في الملابس الرجالية','خبرة في بيع الهواتف','خبرة في الخردوات',
+  'خبرة في المواد الغذائية','خبرة في قطع غيار السيارات','خبرة في العطور',
+  'خبرة في مواد التجميل','خبرة في ملابس النساء','خبرة في مجالات أخرى',
+  'بدون خبرة سابقة'
+];
+const PERMS = {
+  manage_members: 'إدارة الأعضاء (قبول ورفض الطلبات وعرض القائمة)',
+  manage_ann: 'إدارة الإعلانات (نشر وحذف ورؤية المتقدمين)',
+  manage_polls: 'إدارة الاستفتاءات (إنشاء وإغلاق وحذف)'
+};
+
+/* ==================== STATE ==================== */
+let state = {
+  currentUser: null,
+  authView: 'login',
+  tab: 'home',
+  regTemp: { photo:null },
+  booting: true,
+  data: { users:[], announcements:[], polls:[], pollOptions:[], applications:[], votes:[] }
+};
+
+/* ==================== UTILS ==================== */
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, c => (
+    {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
+  ));
+}
+function fmtDate(ts){
+  if(!ts) return '';
+  const d = new Date(ts);
+  try{
+    return d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'})
+      + ' • ' + d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){ return d.toISOString().slice(0,16).replace('T',' '); }
+}
+function toast(msg, type){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + (type||'');
+  requestAnimationFrame(()=> t.classList.add('show'));
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=> t.classList.remove('show'), 2800);
+}
+function normDigits(s){
+  return String(s||'').replace(/[٠-٩]/g, d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+                      .replace(/[۰-۹]/g, d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+}
+function errMsg(err){
+  const m = (err && err.message) || String(err);
+  if(/already registered|already been registered/i.test(m)) return 'رقم الهاتف مسجل مسبقاً';
+  if(/Invalid login/i.test(m)) return 'بيانات الدخول غير صحيحة';
+  if(/Email logins are disabled|email_provider_disabled/i.test(m)) return 'تسجيل الدخول بالبريد معطّل في إعدادات Supabase';
+  if(/row-level security/i.test(m)) return 'ليست لديك صلاحية لهذا الإجراء';
+  return m;
+}
+
+/* ==================== AUTH HELPERS ==================== */
+function toEmail(identifier){
+  const id = identifier.trim().toLowerCase();
+  return id.includes('@') ? id : id + '@nuqbat.local';
+}
+async function signInWithUsername(identifier, password){
+  const { data, error } = await sb.auth.signInWithPassword({ email: toEmail(identifier), password });
+  if(error) throw error;
+  return data;
+}
+async function signUpMember({ name, phone, password, residence, experience, currentlyWorking, workplace, photoFile }){
+  // التسجيل عبر دالة في قاعدة البيانات (لا يعتمد على بريد إلكتروني حقيقي)
+  const { error: rErr } = await sb.rpc('register_member', {
+    p_name: name, p_phone: phone, p_password: password, p_residence: residence,
+    p_experience: experience, p_working: currentlyWorking,
+    p_workplace: currentlyWorking ? workplace : ''
+  });
+  if(rErr) throw rErr;
+
+  const { data: authData, error: inErr } = await sb.auth.signInWithPassword({ email: toEmail(phone), password });
+  if(inErr) throw inErr;
+
+  // رفع الصورة (المجلد = رقم المستخدم)
+  if(photoFile){
+    const ext = (photoFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const filePath = `${authData.user.id}/avatar.${ext}`;
+    const { error: upErr } = await sb.storage.from('photos')
+      .upload(filePath, photoFile, { upsert:true, contentType: photoFile.type });
+    if(upErr) throw new Error('فشل رفع الصورة: ' + upErr.message);
+    const { data: pub } = sb.storage.from('photos').getPublicUrl(filePath);
+    const { error: pErr } = await sb.from('profiles')
+      .update({ photo_url: pub.publicUrl + '?v=' + Date.now() }).eq('id', authData.user.id);
+    if(pErr) throw pErr;
+  }
+  return authData;
+}
+async function signOut(){
+  await sb.auth.signOut();
+}
+
+/* ==================== DATA LOADING ==================== */
+async function loadAllData(){
+  const [profilesRes, annRes, pollsRes, optsRes, votesRes, appsRes] = await Promise.all([
+    sb.from('profiles').select('*'),
+    sb.from('announcements').select('*').order('created_at', { ascending:false }),
+    sb.from('polls').select('*').order('created_at', { ascending:false }),
+    sb.from('poll_options').select('*'),
+    sb.from('poll_votes').select('*'),
+    sb.from('applications').select('*')
+  ]);
+  if(profilesRes.error) throw profilesRes.error;
+  state.data.users = profilesRes.data || [];
+  state.data.announcements = annRes.data || [];
+  state.data.polls = pollsRes.data || [];
+  state.data.pollOptions = optsRes.data || [];
+  state.data.votes = votesRes.data || [];
+  state.data.applications = appsRes.data || [];
+}
+async function refresh(){
+  await loadAllData();
+  if(state.currentUser){
+    const me = state.data.users.find(u=>u.id===state.currentUser.id);
+    if(me) state.currentUser = me;
+  }
+  render();
+}
+function resetData(){
+  state.data = { users:[], announcements:[], polls:[], pollOptions:[], applications:[], votes:[] };
+}
+async function handleSession(session){
+  try{
+    if(session && session.user){
+      await loadAllData();
+      state.currentUser = state.data.users.find(u=>u.id === session.user.id) || null;
+      if(!state.currentUser){
+        // الحساب محذوف أو جلسة قديمة → إنهاء الجلسة محلياً والعودة لصفحة الدخول
+        try{ await sb.auth.signOut({ scope:'local' }); }catch(e){}
+        resetData();
+      }
+    } else {
+      state.currentUser = null;
+      state.tab = 'home';
+      resetData();
+    }
+  }catch(err){
+    console.error('session error', err);
+    state.currentUser = null;
+    resetData();
+  }
+  state.booting = false;
+  render();
+}
+
+/* ==================== PERMISSION HELPERS ==================== */
+function isAdmin(u){ return u && u.role === 'admin'; }
+function isAssistant(u){ return u && u.role === 'assistant'; }
+function canManageMembers(u){
+  return isAdmin(u) || (isAssistant(u) && (u.permissions||[]).includes('manage_members'));
+}
+function canManageAnn(u){
+  return isAdmin(u) || (isAssistant(u) && (u.permissions||[]).includes('manage_ann'));
+}
+function canManagePolls(u){
+  return isAdmin(u) || (isAssistant(u) && (u.permissions||[]).includes('manage_polls'));
+}
+
+/* ==================== LOGO ==================== */
+const LOGO = 'logo.png';
+
+/* ==================== ICONS ==================== */
+const ICONS = {
+  home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+  megaphone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-8v18l-18-8v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>`,
+  vote: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M21 12c-1 0-2-1-2-1s-1 1-2 1-2-1-2-1-1 1-2 1-2-1-2-1-1 1-2 1-2-1-2-1v6a9 9 0 0 0 18 0v-6z"/></svg>`,
+  users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`,
+  x: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  empty: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 15h8M9 9h.01M15 9h.01"/></svg>`,
+  briefcase: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`
+};
+
+/* ==================== RENDER: AUTH ==================== */
+function renderAuth(){
+  return `
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand"><img class="brand-logo" src="${LOGO}" alt="شعار المنصة"></div>
+      <div class="auth-tabs">
+        <button data-action="auth-tab" data-tab="login" class="${state.authView==='login'?'active':''}">تسجيل الدخول</button>
+        <button data-action="auth-tab" data-tab="register" class="${state.authView==='register'?'active':''}">عضوية جديدة</button>
+      </div>
+      ${state.authView==='login' ? renderLoginForm() : renderRegisterForm()}
+    </div>
+  </div>`;
+}
+
+function renderLoginForm(){
+  return `
+  <form id="login-form" novalidate>
+    <div class="field">
+      <label>اسم المستخدم أو رقم الهاتف <span class="req">*</span></label>
+      <input type="text" name="identifier" placeholder="رقم الهاتف (8 أرقام) أو اسم المستخدم" inputmode="text" autocomplete="username" required>
+    </div>
+    <div class="field">
+      <label>كلمة المرور <span class="req">*</span></label>
+      <input type="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="btn btn-primary">دخول</button>
+  </form>`;
+}
+
+function renderRegisterForm(){
+  const expOpts = EXPERIENCES.map(e=>`<option value="${esc(e)}">${esc(e)}</option>`).join('');
+  return `
+  <form id="register-form" novalidate>
+    <div class="field"><label>الاسم الكامل <span class="req">*</span></label>
+      <input type="text" name="name" placeholder="مثال: أحمد محمد" required></div>
+    <div class="row2">
+      <div class="field"><label>رقم الهاتف <span class="req">*</span></label>
+        <input type="tel" name="phone" placeholder="8 أرقام" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" autocomplete="tel" required></div>
+      <div class="field"><label>كلمة المرور <span class="req">*</span></label>
+        <input type="password" name="password" placeholder="4 أرقام" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password" required></div>
+    </div>
+    <div class="field"><label>مكان الإقامة <span class="req">*</span></label>
+      <input type="text" name="residence" placeholder="المقاطعة الأولى - نواكشوط" required></div>
+    <div class="field"><label>نوعية الخبرات السابقة <span class="req">*</span></label>
+      <select name="experience" required><option value="">— اختر —</option>${expOpts}</select></div>
+    <div class="field"><label>حالة العمل الحالية <span class="req">*</span></label>
+      <div class="work-options">
+        <label class="radio-card"><input type="radio" name="working" value="yes" required><span>👷 يعمل حالياً</span></label>
+        <label class="radio-card"><input type="radio" name="working" value="no"><span>🔍 بدون عمل</span></label>
+      </div>
+    </div>
+    <div class="field hidden" id="workplace-field">
+      <label>مكان العمل الحالي <span class="req">*</span></label>
+      <input type="text" name="workplace" placeholder="اسم المحل / النشاط">
+    </div>
+    <div class="field"><label>الصورة الشخصية <span class="req">*</span></label>
+      <div class="upload-box" id="ub-photo">
+        <input type="file" accept="image/jpeg,image/png,image/webp" data-upload="photo">
+        <div class="ub-label">اضغط لاختيار صورة (حتى 3 ميغابايت)</div>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">إرسال طلب العضوية</button>
+    <div class="hint">سيتم مراجعة طلبك من قِبَل المشرف.</div>
+  </form>`;
+}
+
+window.toggleWorkplace = function(){
+  const yes = document.querySelector('input[name="working"]:checked');
+  const field = document.getElementById('workplace-field');
+  if(!field) return;
+  if(yes && yes.value === 'yes') field.classList.remove('hidden');
+  else field.classList.add('hidden');
+};
+
+/* ==================== PENDING ==================== */
+function renderPending(user){
+  const isRejected = user.status === 'rejected';
+  return `
+  <div class="pending-screen"><div class="pending-card">
+    ${isRejected
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`}
+    <h2>${isRejected ? 'تم رفض طلبك' : 'طلبك قيد المراجعة'}</h2>
+    <p>${isRejected ? 'نأسف، لم يتم قبول عضويتك.' : 'مرحباً ' + esc(user.name) + '، طلبك قيد المراجعة.'}</p>
+    ${isRejected ? '' : '<button class="btn btn-primary" style="margin-bottom:10px" data-action="check-status">تحديث الحالة</button>'}
+    <button class="btn btn-ghost" data-action="logout">خروج</button>
+  </div></div>`;
+}
+
+/* ==================== MAIN ==================== */
+function renderMain(user){
+  const tabs = [];
+  if(user.role === 'member'){
+    tabs.push({id:'home',label:'الرئيسية'},{id:'announcements',label:'الإعلانات'},
+              {id:'polls',label:'التصويت'},{id:'profile',label:'ملفي'});
+  } else {
+    tabs.push({id:'home',label:'الرئيسية'});
+    const pendingCount = state.data.users.filter(u=>u.role==='member' && u.status==='pending').length;
+    if(canManageMembers(user)){
+      tabs.push({id:'pending',label:'طلبات العضوية',badge:pendingCount||null});
+      tabs.push({id:'members',label:'الأعضاء'});
+    }
+    if(isAdmin(user)) tabs.push({id:'team',label:'الفريق'});
+    if(canManageAnn(user)) tabs.push({id:'announcements',label:'الإعلانات'});
+    if(canManagePolls(user)) tabs.push({id:'polls',label:'التصويت'});
+  }
+  if(!tabs.find(t=>t.id===state.tab)) state.tab='home';
+
+  const tabsHtml = tabs.map(t=>`
+    <button class="tab ${state.tab===t.id?'active':''}" data-action="tab" data-tab="${t.id}">
+      ${esc(t.label)} ${t.badge?`<span class="badge">${t.badge}</span>`:''}
+    </button>`).join('');
+
+  return `
+  <header class="header"><div class="header-inner">
+    <div class="hdr-brand"><img class="hdr-logo" src="${LOGO}" alt="شعار المنصة"></div>
+    <div class="hdr-user">
+      ${user.photo_url?`<img class="avatar" src="${esc(user.photo_url)}" alt="">`:
+        `<div class="avatar-ph">${esc((user.name||'؟').trim().charAt(0))}</div>`}
+      <div><div class="uname">${esc(user.name)}</div>
+        <div class="urole">${isAdmin(user)?'المشرف الرئيسي':(isAssistant(user)?'مساعد':'عضو')}</div></div>
+      <button class="btn btn-ghost btn-sm" data-action="logout">خروج</button>
+    </div>
+  </div></header>
+  <div class="app"><div class="tabs">${tabsHtml}</div>
+    <div id="tab-content">${renderTabContent(user)}</div>
+  </div>`;
+}
+
+function renderTabContent(user){
+  if(user.role === 'member'){
+    switch(state.tab){
+      case 'home': return renderMemberHome(user);
+      case 'announcements': return renderMemberAnnouncements(user);
+      case 'polls': return renderMemberPolls(user);
+      case 'profile': return renderMemberProfile(user);
+      default: return renderMemberHome(user);
+    }
+  }
+  switch(state.tab){
+    case 'home': return isAdmin(user)?renderAdminHome(user):renderAssistantHome(user);
+    case 'pending': return canManageMembers(user)?renderPendingList():renderNoAccess();
+    case 'members': return canManageMembers(user)?renderMembersList():renderNoAccess();
+    case 'team': return isAdmin(user)?renderTeam():renderNoAccess();
+    case 'announcements': return canManageAnn(user)?renderManageAnnouncements():renderNoAccess();
+    case 'polls': return canManagePolls(user)?renderManagePolls():renderNoAccess();
+    default: return isAdmin(user)?renderAdminHome(user):renderAssistantHome(user);
+  }
+}
+function renderNoAccess(){
+  return `<div class="card"><div class="empty">${ICONS.empty}<p>ليس لديك صلاحية.</p></div></div>`;
+}
+
+/* ==================== ADMIN HOME ==================== */
+function renderAdminHome(user){
+  const members = state.data.users.filter(u=>u.role==='member'&&u.status==='approved');
+  const pending = state.data.users.filter(u=>u.role==='member'&&u.status==='pending');
+  const assistants = state.data.users.filter(u=>u.role==='assistant');
+  const jobs = state.data.announcements.filter(a=>a.type==='job');
+  const active = state.data.polls.filter(p=>p.active);
+  return `
+  <div class="card"><div class="card-title">${ICONS.home} لوحة تحكم المشرف</div>
+    <p style="color:#475569;font-size:.92rem">مرحباً ${esc(user.name)} 👋</p></div>
+  <div class="card"><div class="card-title">📊 إحصائيات</div>
+    <div class="stats-grid">
+      <div class="stat"><div class="num">${members.length}</div><div class="lbl">أعضاء نشطون</div></div>
+      <div class="stat"><div class="num" style="color:${pending.length?'#d97706':'#0a3d91'}">${pending.length}</div><div class="lbl">طلبات معلقة</div></div>
+      <div class="stat"><div class="num">${jobs.length}</div><div class="lbl">فرص عمل</div></div>
+      <div class="stat"><div class="num">${active.length}</div><div class="lbl">استفتاءات نشطة</div></div>
+      <div class="stat"><div class="num">${assistants.length}</div><div class="lbl">المساعدون</div></div>
+    </div></div>
+  ${pending.length?`<div class="card" style="border-color:#fde68a;background:#fffbeb">
+    <div class="card-title" style="color:#92400e">${ICONS.clock} تنبيه</div>
+    <p style="color:#78350f;font-size:.9rem;margin-bottom:12px">لديك <b>${pending.length}</b> طلب(ات) معلقة.</p>
+    <button class="btn btn-primary btn-sm" data-action="tab" data-tab="pending" style="width:auto">عرض</button></div>`:''}`;
+}
+
+function renderAssistantHome(user){
+  const perms = user.permissions||[];
+  return `
+  <div class="card"><div class="card-title">${ICONS.home} مرحباً، ${esc(user.name)} 👋</div>
+    <p style="color:#475569;font-size:.92rem;margin-bottom:12px">صلاحياتك:</p>
+    <div class="perm-list-display">
+      ${Object.entries(PERMS).map(([k,v])=>`
+        <div style="padding:6px 0;display:flex;align-items:center;gap:8px;font-size:.88rem;
+          ${perms.includes(k)?'color:#0a3d91;font-weight:700':'color:#94a3b8;text-decoration:line-through'}">
+          ${perms.includes(k)?'✓':'✗'} ${v}</div>`).join('')}
+    </div></div>`;
+}
+
+/* ==================== PENDING LIST ==================== */
+function renderPendingList(){
+  const pending = state.data.users.filter(u=>u.role==='member'&&u.status==='pending');
+  if(!pending.length) return `<div class="card"><div class="empty">${ICONS.empty}<p>لا توجد طلبات معلقة.</p></div></div>`;
+  return `<div class="card"><div class="card-title">${ICONS.clock} طلبات العضوية (${pending.length})</div>
+    ${pending.map(u=>`
+      <div class="member-row">
+        ${u.photo_url?`<img class="avatar" src="${esc(u.photo_url)}" data-action="view-image" data-src="${esc(u.photo_url)}" style="cursor:pointer">`:
+          `<div class="avatar-ph">${esc((u.name||'؟').charAt(0))}</div>`}
+        <div class="m-info">
+          <div class="m-name">${esc(u.name)}</div>
+          <div class="m-meta">📞 ${esc(u.phone)}</div>
+          <div class="m-meta">📍 ${esc(u.residence||'—')}</div>
+          <div class="m-meta">🏷️ ${esc(u.experience||'—')}</div>
+          <div class="m-meta">${u.currently_working?`🏪 يعمل: ${esc(u.workplace||'—')}`:'🔍 بدون عمل'}</div>
+          <div class="m-meta">🕐 ${fmtDate(u.created_at)}</div>
+        </div>
+        <div class="m-actions">
+          <button class="btn btn-success btn-sm" data-action="approve" data-id="${u.id}">${ICONS.check} قبول</button>
+          <button class="btn btn-danger btn-sm" data-action="reject" data-id="${u.id}">${ICONS.x} رفض</button>
+        </div>
+      </div>`).join('')}</div>`;
+}
+
+/* ==================== MEMBERS LIST ==================== */
+function renderMembersList(){
+  const members = state.data.users.filter(u=>u.role==='member'&&u.status==='approved');
+  if(!members.length) return `<div class="card"><div class="empty">${ICONS.empty}<p>لا يوجد أعضاء.</p></div></div>`;
+  const grouped = {};
+  members.forEach(m=>{ const k = m.experience || 'غير محدد'; (grouped[k]=grouped[k]||[]).push(m); });
+  const order = [...EXPERIENCES, 'غير محدد'];
+  return `<div class="card"><div class="card-title">${ICONS.users} الأعضاء (${members.length})</div>
+    ${order.filter(e=>grouped[e]).map(exp=>`
+      <div class="sector-group"><div class="sector-head">🏷️ ${esc(exp)}<span class="count">${grouped[exp].length}</span></div>
+        ${grouped[exp].map(m=>`
+          <div class="member-row">
+            ${m.photo_url?`<img class="avatar" src="${esc(m.photo_url)}" data-action="view-image" data-src="${esc(m.photo_url)}" style="cursor:pointer">`:
+              `<div class="avatar-ph">${esc((m.name||'؟').charAt(0))}</div>`}
+            <div class="m-info"><div class="m-name">${esc(m.name)}</div>
+              <div class="m-meta">📞 ${esc(m.phone)}</div>
+              <div class="m-meta">📍 ${esc(m.residence||'—')}</div>
+              <div class="m-meta">${m.currently_working?`🏪 ${esc(m.workplace||'—')}`:'🔍 بدون عمل'}</div>
+            </div>
+            <div class="m-actions">
+              <button class="btn btn-success btn-sm" data-action="download-card" data-id="${m.id}">📄 البطاقة</button>
+              ${isAdmin(state.currentUser)?`<button class="btn btn-danger btn-sm" data-action="delete-member" data-id="${m.id}">${ICONS.x} حذف</button>`:''}
+            </div>
+          </div>`).join('')}
+      </div>`).join('')}</div>`;
+}
+
+/* ==================== TEAM ==================== */
+function renderTeam(){
+  const assistants = state.data.users.filter(u=>u.role==='assistant');
+  const candidates = state.data.users.filter(u=>u.role==='member' && u.status==='approved');
+  return `
+  <div class="card"><div class="card-title">${ICONS.users} تعيين مساعد من الأعضاء</div>
+    ${candidates.length?`
+    <form id="assistant-form">
+      <div class="field"><label>اختر العضو <span class="req">*</span></label>
+        <select name="member" required><option value="">— اختر عضواً —</option>
+          ${candidates.map(m=>`<option value="${esc(m.id)}">${esc(m.name)} — ${esc(m.phone)}</option>`).join('')}
+        </select></div>
+      <div class="field"><label>الصلاحيات <span class="req">*</span></label>
+        <div class="perm-list">${Object.entries(PERMS).map(([k,v])=>`
+          <label class="perm-item"><input type="checkbox" name="perms" value="${k}"><span>${esc(v)}</span></label>`).join('')}
+        </div></div>
+      <button type="submit" class="btn btn-primary">تعيين كمساعد</button>
+    </form>`:`<div class="empty">${ICONS.empty}<p>لا يوجد أعضاء مقبولون لتعيينهم.</p></div>`}
+  </div>
+  <div class="card"><div class="card-title">${ICONS.users} المساعدون (${assistants.length})</div>
+    ${assistants.length?assistants.map(a=>`
+      <div class="assistant-card">
+        <div class="assistant-head">
+          <div class="m-info"><div class="m-name">${esc(a.name)}</div>
+            <div class="m-meta">📞 <span dir="ltr">${esc(a.phone)}</span></div></div>
+          <button class="btn btn-danger btn-sm" data-action="remove-assistant" data-id="${a.id}">${ICONS.x} إزالة من المساعدين</button>
+        </div>
+        <div class="perm-list-display">
+          <div style="font-weight:700;font-size:.85rem;margin-bottom:8px;color:var(--primary-dark)">الصلاحيات:</div>
+          ${Object.entries(PERMS).map(([k,v])=>`
+            <label class="perm-item"><input type="checkbox" ${(a.permissions||[]).includes(k)?'checked':''}
+              data-action="toggle-perm" data-id="${a.id}" data-perm="${k}"><span>${esc(v)}</span></label>`).join('')}
+        </div>
+      </div>`).join(''):`<div class="empty">${ICONS.empty}<p>لا مساعدين بعد.</p></div>`}
+  </div>`;
+}
+
+/* ==================== ANNOUNCEMENTS ==================== */
+function renderManageAnnouncements(){
+  const list = state.data.announcements;
+  return `
+  <div class="card"><div class="card-title">${ICONS.megaphone} إعلان جديد</div>
+    <form id="ann-form">
+      <div class="row2">
+        <div class="field"><label>النوع <span class="req">*</span></label>
+          <select name="type" required><option value="job">فرصة عمل</option><option value="news">إعلان عام</option></select></div>
+        <div class="field"><label>العنوان <span class="req">*</span></label>
+          <input type="text" name="title" placeholder="مطلوب بائع..." required></div>
+      </div>
+      <div class="field"><label>التفاصيل <span class="req">*</span></label>
+        <textarea name="body" placeholder="اكتب التفاصيل..." required></textarea></div>
+      <button type="submit" class="btn btn-primary">نشر</button>
+    </form></div>
+  <div class="card"><div class="card-title">${ICONS.megaphone} الإعلانات (${list.length})</div>
+    ${list.length?list.map(a=>renderAnnouncementCard(a,true)).join(''):
+      `<div class="empty">${ICONS.empty}<p>لا إعلانات.</p></div>`}</div>`;
+}
+
+function renderAnnouncementCard(a, isManager){
+  const apps = state.data.applications.filter(ap=>ap.announcement_id===a.id);
+  return `
+  <div class="announcement">
+    <div class="ann-head"><div class="ann-title">${esc(a.title)}</div>
+      <span class="badge-pill ${a.type==='job'?'bp-blue':'bp-purple'}">${a.type==='job'?'💼 فرصة عمل':'📢 إعلان عام'}</span></div>
+    <div class="ann-body">${esc(a.body)}</div>
+    <div class="ann-meta"><span>🕐 ${fmtDate(a.created_at)}</span>
+      ${a.type==='job'?`<span>📥 ${apps.length} طلب</span>`:''}</div>
+    ${isManager&&a.type==='job'&&apps.length?`
+      <div class="apps-box"><div class="apps-title">المتقدمون:</div>
+        ${apps.map(ap=>{
+          const u = state.data.users.find(x=>x.id===ap.user_id);
+          return `<div class="app-item"><div><b>${esc(u?u.name:'عضو')}</b>
+            ${u?`<span style="color:#64748b"> — ${esc(u.phone)}</span>`:''}
+            ${ap.message?`<div>"${esc(ap.message)}"</div>`:''}</div>
+            <span style="color:#94a3b8;font-size:.75rem">${fmtDate(ap.created_at)}</span></div>`;
+        }).join('')}</div>`:''}
+    ${isManager?`<div class="ann-actions">
+      <button class="btn btn-danger btn-sm" data-action="delete-ann" data-id="${a.id}">${ICONS.x} حذف</button></div>`:''}
+  </div>`;
+}
+
+/* ==================== POLLS ==================== */
+function renderManagePolls(){
+  const list = state.data.polls;
+  return `
+  <div class="card"><div class="card-title">${ICONS.vote} استفتاء جديد</div>
+    <form id="poll-form">
+      <div class="field"><label>السؤال <span class="req">*</span></label>
+        <input type="text" name="question" placeholder="هل تؤيد...؟" required></div>
+      <div class="field"><label>الخيارات <span class="req">*</span></label>
+        <div id="poll-options">
+          <div class="opt-row"><input type="text" name="opt" placeholder="الخيار الأول" required>
+            <button type="button" data-action="remove-opt">×</button></div>
+          <div class="opt-row"><input type="text" name="opt" placeholder="الخيار الثاني" required>
+            <button type="button" data-action="remove-opt">×</button></div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="add-opt">+ خيار</button></div>
+      <button type="submit" class="btn btn-primary">نشر</button>
+    </form></div>
+  <div class="card"><div class="card-title">${ICONS.vote} الاستفتاءات (${list.length})</div>
+    ${list.length?list.map(p=>renderPollCard(p,null,true)).join(''):
+      `<div class="empty">${ICONS.empty}<p>لا استفتاءات.</p></div>`}</div>`;
+}
+
+function renderPollCard(poll, userId, isManager){
+  const opts = state.data.pollOptions.filter(o=>o.poll_id===poll.id).sort((a,b)=>a.position-b.position);
+  const votes = state.data.votes.filter(v=>v.poll_id===poll.id);
+  const total = votes.length;
+  const myVote = userId ? votes.find(v=>v.user_id===userId) : null;
+  return `
+  <div class="poll"><div class="poll-q">${esc(poll.question)}</div>
+    ${opts.map(o=>{
+      const c = votes.filter(v=>v.option_id===o.id).length;
+      const pct = total?Math.round((c/total)*100):0;
+      const voted = myVote && myVote.option_id===o.id;
+      const canVote = !myVote && poll.active && !isManager;
+      return `<button class="poll-opt ${voted?'voted':''}"
+        ${canVote?`data-action="vote" data-poll="${poll.id}" data-opt="${o.id}"`:'disabled'}>
+        ${(myVote||isManager||!poll.active)?`<span class="fill" style="width:${pct}%"></span>`:''}
+        <span class="opt-text"><span>${voted?'✓ ':''}${esc(o.text)}</span>
+          ${(myVote||isManager||!poll.active)?`<span class="pct">${pct}% (${c})</span>`:''}</span></button>`;
+    }).join('')}
+    <div class="poll-footer"><span>🕐 ${fmtDate(poll.created_at)}</span><span>👥 ${total} صوت</span>
+      ${isManager?`<button class="btn btn-ghost btn-sm" data-action="toggle-poll" data-id="${poll.id}">
+          ${poll.active?'إغلاق':'إعادة فتح'}</button>
+        <button class="btn btn-danger btn-sm" data-action="delete-poll" data-id="${poll.id}">${ICONS.x}</button>`:
+        (myVote?`<span class="badge-pill bp-green">✓ تم التصويت</span>`:
+        (!poll.active?`<span class="badge-pill bp-red">مغلق</span>`:''))}
+    </div></div>`;
+}
+
+/* ==================== MEMBER VIEWS ==================== */
+function renderMemberHome(user){
+  const latest = state.data.announcements.slice(0,3);
+  const active = state.data.polls.filter(p=>p.active).length;
+  return `
+  <div class="card"><div class="card-title">${ICONS.home} مرحباً، ${esc(user.name)} 👋</div>
+    <p style="color:#475569;font-size:.92rem">خبرتك: <b>${esc(user.experience)}</b> — إقامتك: <b>${esc(user.residence)}</b>.</p></div>
+  <div class="card"><div class="stats-grid">
+    <div class="stat"><div class="num">${state.data.announcements.length}</div><div class="lbl">إعلانات</div></div>
+    <div class="stat"><div class="num">${state.data.announcements.filter(a=>a.type==='job').length}</div><div class="lbl">فرص عمل</div></div>
+    <div class="stat"><div class="num">${active}</div><div class="lbl">استفتاءات نشطة</div></div>
+  </div></div>
+  <div class="card"><div class="card-title">${ICONS.megaphone} آخر الإعلانات</div>
+    ${latest.length?latest.map(a=>renderMemberAnnouncementCard(a,user)).join(''):
+      `<div class="empty">${ICONS.empty}<p>لا إعلانات.</p></div>`}</div>`;
+}
+function renderMemberAnnouncements(user){
+  const list = state.data.announcements;
+  if(!list.length) return `<div class="card"><div class="empty">${ICONS.empty}<p>لا إعلانات.</p></div></div>`;
+  return `<div class="card"><div class="card-title">${ICONS.megaphone} الإعلانات (${list.length})</div>
+    ${list.map(a=>renderMemberAnnouncementCard(a,user)).join('')}</div>`;
+}
+function renderMemberAnnouncementCard(a,user){
+  const myApp = state.data.applications.find(ap=>ap.announcement_id===a.id && ap.user_id===user.id);
+  const isJob = a.type==='job';
+  return `<div class="announcement">
+    <div class="ann-head"><div class="ann-title">${esc(a.title)}</div>
+      <span class="badge-pill ${isJob?'bp-blue':'bp-purple'}">${isJob?'💼 فرصة عمل':'📢 إعلان عام'}</span></div>
+    <div class="ann-body">${esc(a.body)}</div>
+    <div class="ann-meta"><span>🕐 ${fmtDate(a.created_at)}</span></div>
+    ${isJob?`<div class="ann-actions">${myApp?`<span class="badge-pill bp-green">✓ تم التقديم</span>`:
+      `<button class="btn btn-primary btn-sm" data-action="apply" data-id="${a.id}">${ICONS.briefcase} تقديم</button>`}</div>`:''}
+  </div>`;
+}
+function renderMemberPolls(user){
+  const list = state.data.polls;
+  if(!list.length) return `<div class="card"><div class="empty">${ICONS.empty}<p>لا استفتاءات.</p></div></div>`;
+  return `<div class="card"><div class="card-title">${ICONS.vote} الاستفتاءات (${list.length})</div>
+    ${list.map(p=>renderPollCard(p,user.id,false)).join('')}</div>`;
+}
+function renderMemberProfile(user){
+  return `<div class="card"><div class="card-title">${ICONS.user} ملفي</div>
+    <div class="member-row" style="border:none;background:transparent;padding:0">
+      ${user.photo_url?`<img src="${esc(user.photo_url)}" data-action="view-image" data-src="${esc(user.photo_url)}"
+        style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid var(--primary-light);cursor:pointer">`:
+        `<div class="avatar-ph" style="width:90px;height:90px;font-size:2rem">${esc((user.name||'؟').charAt(0))}</div>`}
+      <div class="m-info"><div class="m-name" style="font-size:1.15rem">${esc(user.name)}</div>
+        <div class="m-meta">📞 ${esc(user.phone)}</div>
+        <div class="m-meta"><span class="badge-pill bp-green">✓ عضو مقبول</span>
+          ${user.member_no?` <span class="badge-pill bp-blue" dir="ltr">${esc(memberNoText(user))}</span>`:''}</div></div></div>
+    <button class="btn btn-primary" style="margin-top:14px" data-action="download-card" data-id="${user.id}">📄 تنزيل بطاقة العضوية (PDF)</button>
+    <hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
+    <div class="row2">
+      <div class="field"><label>مكان الإقامة</label><div style="padding:11px 14px;background:var(--bg);border-radius:11px">${esc(user.residence||'—')}</div></div>
+      <div class="field"><label>نوعية الخبرة</label><div style="padding:11px 14px;background:var(--bg);border-radius:11px">${esc(user.experience||'—')}</div></div>
+      <div class="field"><label>حالة العمل</label><div style="padding:11px 14px;background:var(--bg);border-radius:11px">${user.currently_working?'👷 يعمل':'🔍 بدون عمل'}</div></div>
+      ${user.currently_working?`<div class="field"><label>مكان العمل</label><div style="padding:11px 14px;background:var(--bg);border-radius:11px">${esc(user.workplace||'—')}</div></div>`:''}
+      <div class="field"><label>تاريخ الانضمام</label><div style="padding:11px 14px;background:var(--bg);border-radius:11px">${fmtDate(user.created_at)}</div></div>
+    </div></div>`;
+}
+
+/* ==================== MEMBERSHIP CARD (PDF) ==================== */
+function fmtDateShort(ts){
+  if(!ts) return '—';
+  const d = new Date(ts);
+  return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+}
+function memberNoText(u){
+  return u.member_no ? 'WG-' + String(u.member_no).padStart(4,'0') : '—';
+}
+function cardHtml(u){
+  const row = (k,v)=>`<div style="display:flex;gap:10px;align-items:baseline;margin-bottom:14px">
+      <span style="color:#64748b;font-size:22px;font-weight:700;min-width:130px">${k}</span>
+      <span style="color:#0f172a;font-size:26px;font-weight:800">${v}</span></div>`;
+  const photo = u.photo_url
+    ? `<img src="${esc(u.photo_url)}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover">`
+    : `<div style="width:100%;height:100%;background:#0a3d91;color:#fff;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:800">${esc((u.name||'؟').charAt(0))}</div>`;
+  return `
+  <div style="width:1011px;height:638px;background:#fff;position:relative;overflow:hidden;font-family:'Tajawal',sans-serif;direction:rtl;box-sizing:border-box">
+    <div style="height:110px;background:linear-gradient(135deg,#072a66,#0a3d91 60%,#1d6fd8);display:flex;align-items:center;justify-content:space-between;padding:0 40px">
+      <div style="color:#fff">
+        <div style="font-size:42px;font-weight:800;line-height:1.1">بطاقة عضوية</div>
+        <div style="font-size:22px;opacity:.9;margin-top:4px">منصة العمال غير الرسميين</div>
+      </div>
+      <div style="background:#fff;border-radius:14px;padding:6px 14px;height:84px;display:flex;align-items:center">
+        <img src="${LOGO}" style="height:72px;width:auto"></div>
+    </div>
+    <div style="height:8px;background:#ff8a00"></div>
+    <div style="display:flex;gap:36px;padding:34px 40px 0 40px">
+      <div style="width:250px;height:310px;border-radius:18px;overflow:hidden;border:6px solid #ff8a00;flex-shrink:0;background:#e2e8f0">${photo}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:40px;font-weight:800;color:#072a66;margin-bottom:6px;line-height:1.2">${esc(u.name)}</div>
+        <div style="display:inline-block;background:#dbeafe;color:#072a66;border-radius:30px;padding:4px 20px;font-size:24px;font-weight:800;margin-bottom:22px" dir="ltr">${esc(memberNoText(u))}</div>
+        ${row('الهاتف','<span dir="ltr">'+esc(u.phone)+'</span>')}
+        ${row('الخبرة',esc(u.experience||'—'))}
+        ${row('الإقامة',esc(u.residence||'—'))}
+        ${row('تاريخ العضوية',fmtDateShort(u.created_at))}
+      </div>
+    </div>
+    <div style="position:absolute;bottom:0;left:0;right:0;height:46px;background:#072a66;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 40px;font-size:20px;font-weight:700">
+      <span>عضو معتمد ✓</span><span>هذه البطاقة خاصة بحاملها</span>
+    </div>
+  </div>`;
+}
+async function downloadMemberCard(u, btn){
+  if(!window.html2canvas || !window.jspdf){ toast('مكتبة PDF لم تُحمّل، تحقق من الاتصال','err'); return; }
+  const oldText = btn ? btn.innerHTML : '';
+  if(btn){ btn.disabled = true; btn.textContent = 'جاري التجهيز...'; }
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;left:-5000px;top:0;z-index:-1';
+  holder.innerHTML = cardHtml(u);
+  document.body.appendChild(holder);
+  try{
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+    const imgs = [...holder.querySelectorAll('img')];
+    await Promise.all(imgs.map(im => im.complete ? 0 : new Promise(r=>{ im.onload = im.onerror = r; })));
+    const canvas = await html2canvas(holder.firstElementChild, { scale:2, useCORS:true, backgroundColor:'#ffffff' });
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation:'landscape', unit:'mm', format:[85.6,54] });
+    pdf.addImage(canvas.toDataURL('image/jpeg',0.95), 'JPEG', 0, 0, 85.6, 54);
+    pdf.save('membership-card-' + (u.phone||'member') + '.pdf');
+    toast('تم تنزيل البطاقة ✓','ok');
+  }catch(err){
+    toast('تعذر إنشاء البطاقة: '+errMsg(err),'err');
+  }
+  holder.remove();
+  if(btn){ btn.disabled = false; btn.innerHTML = oldText; }
+}
+
+/* ==================== MODAL ==================== */
+function showModal(html){
+  const o = document.createElement('div'); o.className='modal-overlay';
+  o.innerHTML = `<div class="modal">${html}</div>`;
+  o.addEventListener('click', e=>{ if(e.target===o) o.remove(); });
+  document.body.appendChild(o); return o;
+}
+
+/* ==================== RENDER ROOT ==================== */
+function render(){
+  const app = document.getElementById('app');
+  if(state.booting){ return; }
+  if(!state.currentUser){ app.innerHTML = renderAuth(); attachAuthListeners(); return; }
+  const u = state.currentUser;
+  if(u.status !== 'approved'){ app.innerHTML = renderPending(u); return; }
+  app.innerHTML = renderMain(u);
+  attachMainListeners();
+}
+
+/* ==================== CLICK DELEGATION ==================== */
+document.getElementById('app').addEventListener('click', async e=>{
+  const el = e.target.closest('[data-action]'); if(!el) return;
+  const action = el.dataset.action;
+
+  if(action==='auth-tab'){ state.authView = el.dataset.tab; render(); }
+  else if(action==='logout'){ await signOut(); }
+  else if(action==='check-status'){ await refresh(); }
+  else if(action==='download-card'){
+    const u = state.data.users.find(x=>x.id===el.dataset.id); if(!u) return;
+    await downloadMemberCard(u, el);
+  }
+  else if(action==='tab'){ state.tab = el.dataset.tab; if(state.currentUser && state.currentUser.status==='approved') await loadAllData(); render(); }
+  else if(action==='view-image'){
+    showModal(`<h3>الصورة</h3><img class="modal-img" src="${esc(el.dataset.src)}">
+      <button class="btn btn-ghost" onclick="this.closest('.modal-overlay').remove()">إغلاق</button>`);
+  }
+  else if(action==='approve'){
+    if(!canManageMembers(state.currentUser)) return;
+    const { error } = await sb.from('profiles').update({status:'approved'}).eq('id', el.dataset.id);
+    if(error) toast('خطأ: '+errMsg(error),'err');
+    else { toast('تم القبول ✓','ok'); await refresh(); }
+  }
+  else if(action==='reject'){
+    if(!canManageMembers(state.currentUser)) return;
+    const { error } = await sb.from('profiles').update({status:'rejected'}).eq('id', el.dataset.id);
+    if(error) toast('خطأ: '+errMsg(error),'err');
+    else { toast('تم الرفض','err'); await refresh(); }
+  }
+  else if(action==='remove-assistant'){
+    if(!isAdmin(state.currentUser)) return;
+    if(!confirm('إزالة هذا المساعد وإعادته عضواً عادياً؟')) return;
+    const { error } = await sb.from('profiles').update({ role:'member', permissions:[] }).eq('id', el.dataset.id);
+    if(error) toast('خطأ: '+errMsg(error),'err');
+    else { toast('تمت الإزالة ✓','ok'); await refresh(); }
+  }
+  else if(action==='delete-member'){
+    if(!isAdmin(state.currentUser)) return;
+    if(!confirm('حذف نهائياً؟')) return;
+    const { error } = await sb.rpc('admin_delete_user', { p_id: el.dataset.id });
+    if(error) toast('خطأ: '+errMsg(error),'err');
+    else { toast('تم الحذف ✓','ok'); await refresh(); }
+  }
+  else if(action==='toggle-perm'){
+    if(!isAdmin(state.currentUser)) return;
+    const a = state.data.users.find(u=>u.id===el.dataset.id); if(!a) return;
+    let perms = [...(a.permissions||[])];
+    const p = el.dataset.perm;
+    if(el.checked){ if(!perms.includes(p)) perms.push(p); }
+    else perms = perms.filter(x=>x!==p);
+    const { error } = await sb.from('profiles').update({permissions:perms}).eq('id', a.id);
+    if(error) toast('خطأ: '+errMsg(error),'err');
+    else { toast('تم التحديث ✓','ok'); await refresh(); }
+  }
+  else if(action==='delete-ann'){
+    if(!canManageAnn(state.currentUser)) return;
+    if(!confirm('حذف الإعلان؟')) return;
+    const { error } = await sb.from('announcements').delete().eq('id', el.dataset.id);
+    if(error) toast('خطأ: '+errMsg(error),'err');
+    else { toast('تم الحذف','ok'); await refresh(); }
+  }
+  else if(action==='delete-poll'){
+    if(!canManagePolls(state.currentUser)) return;
+    if(!confirm('حذف الاستفتاء؟')) return;
+    const { error } = await sb.from('polls').delete().eq('id', el.dataset.id);
+    if(error) toast('خطأ: '+errMsg(error),'err');
+    else { toast('تم الحذف','ok'); await refresh(); }
+  }
+  else if(action==='toggle-poll'){
+    if(!canManagePolls(state.currentUser)) return;
+    const p = state.data.polls.find(x=>x.id===el.dataset.id); if(!p) return;
+    const { error } = await sb.from('polls').update({active:!p.active}).eq('id', p.id);
+    if(error) toast('خطأ: '+errMsg(error),'err');
+    await refresh();
+  }
+  else if(action==='add-opt'){
+    const box = document.getElementById('poll-options');
+    const row = document.createElement('div'); row.className='opt-row';
+    row.innerHTML = `<input type="text" name="opt" placeholder="خيار جديد" required>
+      <button type="button" data-action="remove-opt">×</button>`;
+    box.appendChild(row);
+  }
+  else if(action==='remove-opt'){
+    const rows = document.querySelectorAll('#poll-options .opt-row');
+    if(rows.length>2) el.closest('.opt-row').remove();
+    else toast('خياران على الأقل','err');
+  }
+  else if(action==='vote'){
+    const pollId = el.dataset.poll, optId = el.dataset.opt;
+    const { error } = await sb.from('poll_votes').insert({
+      poll_id: pollId, option_id: optId, user_id: state.currentUser.id
+    });
+    if(error) toast('تعذر التصويت: '+errMsg(error),'err');
+    else { toast('تم التصويت ✓','ok'); await refresh(); }
+  }
+  else if(action==='apply'){
+    const annId = el.dataset.id;
+    const ann = state.data.announcements.find(a=>a.id===annId);
+    const modal = showModal(`
+      <h3>${ICONS.briefcase} التقديم</h3>
+      <p style="font-size:.88rem;color:#475569;margin-bottom:12px">${esc(ann.title)}</p>
+      <form id="apply-form"><div class="field">
+        <label>رسالة (اختياري)</label><textarea name="message"></textarea></div>
+        <button type="submit" class="btn btn-primary">إرسال</button>
+        <button type="button" class="btn btn-ghost" onclick="this.closest('.modal-overlay').remove()">إلغاء</button>
+      </form>`);
+    modal.querySelector('#apply-form').addEventListener('submit', async ev=>{
+      ev.preventDefault();
+      const msg = ev.target.message.value.trim();
+      const { error } = await sb.from('applications').insert({
+        announcement_id: annId, user_id: state.currentUser.id, message: msg
+      });
+      if(error) toast('تعذر الإرسال: '+errMsg(error),'err');
+      else { modal.remove(); toast('تم الإرسال ✓','ok'); await refresh(); }
+    });
+  }
+});
+
+/* ==================== AUTH LISTENERS ==================== */
+function attachAuthListeners(){
+  const loginForm = document.getElementById('login-form');
+  if(loginForm){
+    loginForm.addEventListener('submit', async e=>{
+      e.preventDefault();
+      const identifier = normDigits(loginForm.identifier.value.trim());
+      const password = normDigits(loginForm.password.value);
+      if(!identifier || !password){ toast('املأ الحقول','err'); return; }
+      const btn = loginForm.querySelector('button[type=submit]'); btn.disabled = true;
+      try{
+        await signInWithUsername(identifier, password);
+        toast('تم الدخول ✓','ok');
+      }catch(err){ toast(errMsg(err),'err'); }
+      btn.disabled = false;
+    });
+  }
+
+  const regForm = document.getElementById('register-form');
+  if(regForm){
+    regForm.querySelectorAll('input[name="working"]').forEach(r=>
+      r.addEventListener('change', window.toggleWorkplace));
+    regForm.querySelectorAll('input[data-upload]').forEach(inp=>{
+      inp.addEventListener('change', ()=>{
+        const file = inp.files[0]; if(!file) return;
+        if(file.size > 3*1024*1024){ toast('حجم الصورة أكبر من 3 ميغابايت','err'); inp.value=''; return; }
+        const box = inp.closest('.upload-box');
+        let img = box.querySelector('img');
+        if(!img){ img=document.createElement('img'); box.appendChild(img);
+          box.querySelector('.ub-label').textContent='تم اختيار الصورة ✓'; }
+        img.src = URL.createObjectURL(file);
+        state.regTemp.photo = file;
+      });
+    });
+    regForm.addEventListener('submit', async e=>{
+      e.preventDefault();
+      const f = regForm;
+      const name=f.name.value.trim(), phone=normDigits(f.phone.value.trim()), password=normDigits(f.password.value);
+      const residence=f.residence.value.trim(), experience=f.experience.value;
+      const working=f.querySelector('input[name="working"]:checked');
+      const workplace=f.workplace.value.trim();
+      if(!name||!phone||!password||!residence||!experience||!working){ toast('املأ الحقول','err'); return; }
+      if(!/^[0-9]{8}$/.test(phone)){ toast('رقم الهاتف يجب أن يتكون من 8 أرقام','err'); return; }
+      if(!/^[0-9]{4}$/.test(password)){ toast('كلمة السر يجب أن تتكون من 4 أرقام','err'); return; }
+      if(!state.regTemp.photo){ toast('ارفع الصورة الشخصية','err'); return; }
+      if(working.value==='yes' && !workplace){ toast('أدخل مكان العمل','err'); return; }
+      const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+      try{
+        await signUpMember({
+          name, phone, password, residence, experience,
+          currentlyWorking: working.value==='yes',
+          workplace, photoFile: state.regTemp.photo
+        });
+        state.regTemp = { photo:null };
+        toast('تم إرسال الطلب ✓','ok');
+        const { data: { session } } = await sb.auth.getSession();
+        await handleSession(session);
+      }catch(err){ toast('خطأ: '+errMsg(err),'err'); btn.disabled = false; }
+    });
+  }
+}
+
+/* ==================== MAIN LISTENERS ==================== */
+function attachMainListeners(){
+  const annForm = document.getElementById('ann-form');
+  if(annForm){
+    annForm.addEventListener('submit', async e=>{
+      e.preventDefault();
+      if(!canManageAnn(state.currentUser)) return;
+      const title=annForm.title.value.trim(), body=annForm.body.value.trim(), type=annForm.type.value;
+      if(!title||!body){ toast('املأ الحقول','err'); return; }
+      const { error } = await sb.from('announcements').insert({
+        type, title, body, author_id: state.currentUser.id
+      });
+      if(error) toast('خطأ: '+errMsg(error),'err');
+      else { toast('تم النشر ✓','ok'); await refresh(); }
+    });
+  }
+
+  const pollForm = document.getElementById('poll-form');
+  if(pollForm){
+    pollForm.addEventListener('submit', async e=>{
+      e.preventDefault();
+      if(!canManagePolls(state.currentUser)) return;
+      const question = pollForm.question.value.trim();
+      const opts = [...pollForm.querySelectorAll('input[name="opt"]')].map(i=>i.value.trim()).filter(Boolean);
+      if(!question||opts.length<2){ toast('سؤال + خياران على الأقل','err'); return; }
+      const { data: poll, error: pErr } = await sb.from('polls')
+        .insert({ question, created_by: state.currentUser.id }).select().single();
+      if(pErr){ toast('خطأ: '+errMsg(pErr),'err'); return; }
+      const optRows = opts.map((t,i)=>({ poll_id: poll.id, text: t, position: i }));
+      const { error: oErr } = await sb.from('poll_options').insert(optRows);
+      if(oErr){
+        await sb.from('polls').delete().eq('id', poll.id);
+        toast('خطأ: '+errMsg(oErr),'err'); return;
+      }
+      toast('تم النشر ✓','ok');
+      await refresh();
+    });
+  }
+
+  const assistantForm = document.getElementById('assistant-form');
+  if(assistantForm){
+    assistantForm.addEventListener('submit', async e=>{
+      e.preventDefault();
+      if(!isAdmin(state.currentUser)) return;
+      const memberId = assistantForm.member.value;
+      const perms = [...assistantForm.querySelectorAll('input[name="perms"]:checked')].map(i=>i.value);
+      if(!memberId||perms.length===0){ toast('اختر العضو والصلاحيات','err'); return; }
+      const { error } = await sb.from('profiles')
+        .update({ role:'assistant', permissions: perms }).eq('id', memberId);
+      if(error) toast('خطأ: '+errMsg(error),'err');
+      else { toast('تم تعيين المساعد ✓','ok'); await refresh(); }
+    });
+  }
+}
+
+/* ==================== BOOT ==================== */
+// حماية: إذا تعذر التحميل لأي سبب نعرض صفحة الدخول بعد 6 ثوانٍ
+setTimeout(()=>{ if(state.booting){ state.booting=false; render(); } }, 6000);
+// لا نستدعي await لدوال supabase داخل callback مباشرة (يسبب تجميد) → نؤجلها بـ setTimeout
+sb.auth.onAuthStateChange((event, session)=>{
+  if(event === 'SIGNED_IN' && state.currentUser && session && session.user.id === state.currentUser.id) return;
+  if(event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'SIGNED_OUT'){
+    setTimeout(()=> handleSession(session), 0);
+  }
+});
+</script>
+</body>
+</html>
