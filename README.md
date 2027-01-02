@@ -1,2 +1,2 @@
-# Wegave
-platforme pour wegave
+# Travail
+Plateforme de travail
