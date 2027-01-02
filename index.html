@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة عمل | للأعمال التجارية</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="icon.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --primary:#0a3d91; --primary-dark:#072a66; --primary-light:#dbeafe; --accent:#ff8a00;
+  --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b;
+  --border:#e2e8f0; --danger:#dc2626; --warn:#d97706; --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit;font-size:1rem}
+.hidden{display:none!important}
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:linear-gradient(135deg,#072a66 0%,#0a3d91 55%,#1d6fd8 100%)}
+.auth-card{width:100%;max-width:520px;background:#fff;border-radius:24px;padding:28px;
+  box-shadow:0 25px 60px rgba(0,0,0,.25);max-height:95vh;overflow-y:auto}
+.brand{display:flex;justify-content:center;margin-bottom:18px}
+.brand-logo{width:auto;max-width:100%;max-height:230px;height:auto}
+.hdr-icon{height:42px;width:42px;border-radius:12px;display:block}
+.bp-orange{background:#ffedd5;color:#9a3412}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;padding:7px 14px;border-radius:20px;font-weight:700;font-size:.82rem;background:#fff;color:var(--muted);border:1.5px solid var(--border)}
+.chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.contact-box{margin-top:10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:10px 12px;font-size:.88rem;color:#065f46;font-weight:700}
+.sub-title{font-weight:800;font-size:.95rem;margin:16px 0 10px;color:var(--primary-dark)}
+.brand-emblem{width:56px;height:56px;flex-shrink:0}
+.brand h1{font-size:1.5rem;font-weight:800;color:var(--primary-dark);line-height:1.2}
+.brand p{font-size:.85rem;color:var(--muted)}
+.auth-tabs{display:flex;background:var(--bg);border-radius:12px;padding:5px;margin-bottom:20px}
+.auth-tabs button{flex:1;padding:11px;border-radius:9px;font-weight:700;color:var(--muted);transition:.2s}
+.auth-tabs button.active{background:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(10,61,145,.35)}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px;color:#334155}
+.field label .req{color:var(--danger)}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1.5px solid var(--border);
+  border-radius:11px;background:#fff;transition:.2s;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.field textarea{resize:vertical;min-height:90px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.upload-box{border:2px dashed var(--border);border-radius:12px;padding:14px;text-align:center;
+  transition:.2s;background:#fafafa;position:relative;overflow:hidden}
+.upload-box:hover{border-color:var(--primary);background:#eff6ff}
+.upload-box input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upload-box .ub-label{font-size:.85rem;color:var(--muted);font-weight:600}
+.upload-box img{width:100px;height:100px;object-fit:cover;border-radius:12px;margin-top:8px;
+  border:2px solid var(--primary-light)}
+.work-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.radio-card{display:flex;align-items:center;gap:10px;padding:14px;border:1.5px solid var(--border);
+  border-radius:12px;cursor:pointer;transition:.2s;background:#fff}
+.radio-card:hover{border-color:var(--primary);background:#eff6ff}
+.radio-card input[type=radio]{width:18px;height:18px;accent-color:var(--primary);cursor:pointer}
+.radio-card span{font-weight:600;font-size:.92rem}
+.radio-card:has(input:checked){border-color:var(--primary);background:var(--primary-light)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;
+  border-radius:12px;font-weight:700;font-size:1rem;transition:.2s;width:100%}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 6px 18px rgba(10,61,145,.35)}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px)}
+.btn-ghost{background:var(--bg);color:#334155}
+.btn-ghost:hover{background:#e2e8f0}
+.btn-danger{background:#fee2e2;color:var(--danger)}
+.btn-danger:hover{background:#fecaca}
+.btn-sm{padding:8px 14px;font-size:.85rem;width:auto;border-radius:9px}
+.btn-success{background:var(--primary-light);color:var(--primary-dark)}
+.btn-success:hover{background:#bfdbfe}
+.hint{background:#fef3c7;border:1px solid #fde68a;color:#92400e;border-radius:10px;
+  padding:12px 14px;font-size:.82rem;margin-top:14px;line-height:1.8}
+.app{max-width:1080px;margin:0 auto;padding:0 16px 60px}
+.header{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;
+  box-shadow:0 2px 12px rgba(0,0,0,.04)}
+.header-inner{max-width:1080px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;
+  justify-content:space-between;gap:12px}
+.hdr-brand{display:flex;align-items:center;gap:10px}
+.hdr-brand svg{width:38px;height:38px}
+.hdr-brand h2{font-size:1.1rem;font-weight:800;color:var(--primary-dark)}
+.hdr-user{display:flex;align-items:center;gap:10px}
+.avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--primary-light)}
+.avatar-ph{width:40px;height:40px;border-radius:50%;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;flex-shrink:0}
+.hdr-user .uname{font-weight:700;font-size:.9rem;line-height:1.2}
+.hdr-user .urole{font-size:.75rem;color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:16px 0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;padding:10px 18px;border-radius:11px;font-weight:700;font-size:.9rem;
+  background:#fff;color:var(--muted);border:1.5px solid var(--border);transition:.2s;position:relative}
+.tab:hover{border-color:var(--primary);color:var(--primary)}
+.tab.active{background:var(--primary);color:#fff;border-color:var(--primary);
+  box-shadow:0 6px 16px rgba(10,61,145,.3)}
+.tab .badge{position:absolute;top:-6px;left:-6px;background:var(--danger);color:#fff;
+  font-size:.7rem;font-weight:800;min-width:20px;height:20px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;padding:0 5px}
+.card{background:var(--card);border-radius:var(--radius);padding:20px;margin-bottom:16px;
+  box-shadow:0 2px 12px rgba(0,0,0,.05);border:1px solid var(--border)}
+.card-title{font-size:1.05rem;font-weight:800;margin-bottom:14px;display:flex;
+  align-items:center;gap:8px;color:var(--primary-dark)}
+.card-title svg{width:20px;height:20px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty svg{width:56px;height:56px;opacity:.4;margin-bottom:12px}
+.empty p{font-size:.95rem}
+.badge-pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:700}
+.bp-green{background:var(--primary-light);color:var(--primary-dark)}
+.bp-yellow{background:#fef3c7;color:#92400e}
+.bp-red{background:#fee2e2;color:#991b1b}
+.bp-blue{background:#dbeafe;color:#1e40af}
+.bp-purple{background:#ede9fe;color:#5b21b6}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:linear-gradient(135deg,#eff6ff,#eff6ff);border:1px solid var(--primary-light);
+  border-radius:14px;padding:16px;text-align:center}
+.stat .num{font-size:2rem;font-weight:800;color:var(--primary-dark);line-height:1}
+.stat .lbl{font-size:.82rem;color:var(--muted);margin-top:4px}
+.member-row{display:flex;gap:12px;padding:12px;border:1px solid var(--border);
+  border-radius:12px;margin-bottom:10px;align-items:flex-start;background:#fff}
+.member-row .m-info{flex:1;min-width:0}
+.member-row .m-name{font-weight:700;font-size:.95rem}
+.member-row .m-meta{font-size:.8rem;color:var(--muted);margin-top:2px;word-break:break-word}
+.member-row .m-actions{display:flex;gap:6px;flex-wrap:wrap}
+.sector-group{margin-bottom:18px}
+.sector-head{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--primary-dark);
+  padding:8px 12px;background:var(--primary-light);border-radius:10px;margin-bottom:10px;font-size:.92rem}
+.sector-head .count{background:#fff;border-radius:20px;padding:1px 10px;font-size:.8rem;
+  color:var(--primary-dark);font-weight:800}
+.announcement{border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;
+  background:#fff;transition:.2s}
+.announcement:hover{box-shadow:0 4px 16px rgba(0,0,0,.07)}
+.ann-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.ann-title{font-weight:800;font-size:1rem;color:var(--text)}
+.ann-body{font-size:.9rem;color:#334155;white-space:pre-wrap;margin-bottom:10px}
+.ann-meta{font-size:.78rem;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.ann-actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.apps-box{margin-top:12px;background:var(--bg);border-radius:10px;padding:12px}
+.apps-box .apps-title{font-weight:700;font-size:.85rem;margin-bottom:8px;color:var(--primary-dark)}
+.app-item{background:#fff;border-radius:8px;padding:10px;margin-bottom:6px;font-size:.85rem;
+  display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.app-item:last-child{margin-bottom:0}
+.poll{border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;background:#fff}
+.poll-q{font-weight:800;font-size:1rem;margin-bottom:14px}
+.poll-opt{display:block;width:100%;text-align:right;border:1.5px solid var(--border);
+  border-radius:10px;padding:11px 14px;margin-bottom:8px;font-weight:600;font-size:.9rem;
+  transition:.2s;background:#fff;position:relative;overflow:hidden}
+.poll-opt:hover:not(.voted):not(:disabled){border-color:var(--primary);background:#eff6ff}
+.poll-opt.voted{border-color:var(--primary);background:var(--primary-light);cursor:default}
+.poll-opt .fill{position:absolute;top:0;right:0;bottom:0;background:rgba(10,61,145,.13);z-index:0}
+.poll-opt .opt-text{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center}
+.poll-opt .pct{font-weight:800;color:var(--primary-dark)}
+.poll-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;
+  font-size:.8rem;color:var(--muted);flex-wrap:wrap;gap:8px}
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.6);display:flex;
+  align-items:center;justify-content:center;padding:20px;z-index:200;backdrop-filter:blur(3px)}
+.modal{background:#fff;border-radius:20px;padding:24px;max-width:440px;width:100%;
+  max-height:90vh;overflow-y:auto;box-shadow:0 25px 60px rgba(0,0,0,.3)}
+.modal h3{font-size:1.1rem;font-weight:800;margin-bottom:14px;color:var(--primary-dark)}
+.modal-img{width:100%;border-radius:12px;border:1px solid var(--border)}
+.modal .btn{margin-top:10px}
+.opt-row{display:flex;gap:8px;margin-bottom:8px}
+.opt-row input{flex:1;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;outline:none}
+.opt-row input:focus{border-color:var(--primary)}
+.opt-row button{width:42px;border-radius:10px;background:#fee2e2;color:var(--danger);
+  font-weight:800;font-size:1.1rem;flex-shrink:0}
+.assistant-card{border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;background:#fff}
+.assistant-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.perm-list{display:flex;flex-direction:column;gap:6px;background:var(--bg);padding:12px;border-radius:10px}
+.perm-list-display{background:var(--bg);padding:12px;border-radius:10px}
+.perm-item{display:flex;align-items:center;gap:10px;cursor:pointer;padding:8px;border-radius:8px;transition:.2s}
+.perm-item:hover{background:#fff}
+.perm-item input[type=checkbox]{width:18px;height:18px;cursor:pointer;accent-color:var(--primary);flex-shrink:0}
+.perm-item span{font-size:.88rem;color:#334155;font-weight:600}
+.pending-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.pending-card{background:#fff;border-radius:20px;padding:36px 28px;max-width:420px;text-align:center;
+  box-shadow:0 20px 50px rgba(0,0,0,.12)}
+.pending-card svg{width:72px;height:72px;margin-bottom:16px}
+.pending-card h2{font-size:1.3rem;font-weight:800;margin-bottom:8px}
+.pending-card p{color:var(--muted);font-size:.92rem;margin-bottom:18px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);
+  background:#0f172a;color:#fff;padding:13px 22px;border-radius:12px;font-weight:700;
+  font-size:.9rem;z-index:500;transition:.35s;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.ok{background:var(--primary)}
+.toast.err{background:var(--danger)}
+.loading{min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700}
+@media(max-width:600px){
+  .row2{grid-template-columns:1fr}
+  .work-options{grid-template-columns:1fr}
+  .hdr-brand h2{font-size:.95rem}
+  .auth-card{padding:22px}
+  .member-row{flex-wrap:wrap}
+}
+
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 230px);min-height:380px}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:10px;flex-wrap:wrap}
+.chat-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px}
+.bubble{max-width:82%;padding:9px 13px;border-radius:14px;font-size:.92rem;white-space:pre-wrap;word-break:break-word}
+.bubble small{display:block;font-size:.7rem;opacity:.7;margin-top:3px}
+.bubble.me{align-self:flex-start;background:var(--primary);color:#fff;border-bottom-right-radius:4px}
+.bubble.them{align-self:flex-end;background:#e2e8f0;color:var(--text);border-bottom-left-radius:4px}
+.chat-form{display:flex;gap:8px;margin-top:10px}
+.chat-form input{flex:1;padding:12px 14px;border:1.5px solid var(--border);border-radius:11px;outline:none}
+.chat-form .btn{width:auto}
+.chat-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;background:#fff}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">جاري التحميل...</div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://ptwgaatyshscccrrohvp.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB0d2dhYXR5c2hzY2NjcnJvaHZwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MDIxMDQsImV4cCI6MjExMzk3ODEwNH0.DLfSplPr13lWPPkm35jj438uDnGLJzTrU-tgPeitR38';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const LOGO = 'logo.png', ICON = 'icon.png';
+const AD_TYPES = {
+  hire: { label:'👷 مطلوب عامل',   cls:'bp-orange' },
+  seek: { label:'🔍 أبحث عن عمل', cls:'bp-green'  },
+  job:  { label:'💼 فرصة عمل',     cls:'bp-blue'   },
+  news: { label:'📢 إعلان',        cls:'bp-purple' }
+};
+const AD_STATUS = {
+  pending:  ['⏳ بانتظار الموافقة','bp-yellow'],
+  approved: ['✓ منشور','bp-green'],
+  rejected: ['✗ مرفوض','bp-red'],
+  done:     ['✔ تم','bp-blue']
+};
+const APP_STATUS = {
+  pending:  ['⏳ بانتظار موافقة الإدارة','bp-yellow'],
+  accepted: ['✅ تمت الموافقة','bp-green'],
+  rejected: ['✗ لم تتم الموافقة','bp-red']
+};
+
+let state = { user:null, authView:'login', tab:'ads', filter:'all', q:'', booting:true,
+              ads:[], users:[], apps:[], chatId:null, msgs:[] };
+let chatTimer = null;
+
+/* ---------- utils ---------- */
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmtDate(ts){
+  if(!ts) return '';
+  const d = new Date(ts);
+  return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+}
+function fmtTime(ts){ const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function toast(msg,type){
+  const t=document.getElementById('toast'); t.textContent=msg; t.className='toast '+(type||'');
+  requestAnimationFrame(()=>t.classList.add('show')); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+function normDigits(s){
+  return String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+}
+function errMsg(err){
+  const m=(err&&err.message)||String(err);
+  if(/Invalid login/i.test(m)) return 'رقم الهاتف أو كلمة السر غير صحيحة';
+  if(/Email logins are disabled|email_provider_disabled/i.test(m)) return 'تسجيل الدخول معطّل في إعدادات Supabase';
+  if(/duplicate key/i.test(m)) return 'لقد أرسلت طلباً لهذا الإعلان من قبل';
+  if(/row-level security/i.test(m)) return 'ليست لديك صلاحية لهذا الإجراء';
+  return m;
+}
+const isAdmin = u => u && u.role==='admin';
+const isStaff = u => u && (u.role==='admin' || (u.role==='assistant' && (u.permissions||[]).includes('manage_ann')));
+const canMembers = u => u && (u.role==='admin' || (u.role==='assistant' && (u.permissions||[]).includes('manage_members')));
+const userById = id => state.users.find(u=>u.id===id);
+const adById = id => state.ads.find(a=>a.id===id);
+
+/* ---------- data ---------- */
+async function loadData(){
+  const [a,p,ap] = await Promise.all([
+    sb.from('announcements').select('*').order('created_at',{ascending:false}),
+    sb.from('profiles').select('*'),
+    sb.from('applications').select('*').order('created_at',{ascending:false})
+  ]);
+  if(p.error) throw p.error;
+  state.ads = a.data||[]; state.users = p.data||[]; state.apps = ap.data||[];
+}
+async function refresh(){
+  await loadData();
+  const me = state.users.find(u=>u.id===state.user.id); if(me) state.user = me;
+  render();
+}
+async function handleSession(session){
+  try{
+    if(session && session.user){
+      await loadData();
+      state.user = state.users.find(u=>u.id===session.user.id) || null;
+      if(!state.user){ try{ await sb.auth.signOut({scope:'local'}); }catch(e){} }
+    } else { state.user=null; state.tab='ads'; state.chatId=null; state.ads=[]; state.users=[]; state.apps=[]; }
+  }catch(err){ console.error(err); state.user=null; }
+  state.booting=false; render();
+}
+
+/* ---------- auth ---------- */
+const toEmail = id => { id=normDigits(id).trim().toLowerCase(); return id.includes('@')?id:id+'@nuqbat.local'; };
+function renderAuth(){
+  const login = state.authView==='login';
+  return `<div class="auth-wrap"><div class="auth-card">
+    <div class="brand"><img class="brand-logo" src="${LOGO}" alt="منصة عمل"></div>
+    <div class="auth-tabs">
+      <button data-action="auth-tab" data-tab="login" class="${login?'active':''}">تسجيل الدخول</button>
+      <button data-action="auth-tab" data-tab="register" class="${!login?'active':''}">إنشاء حساب</button>
+    </div>
+    ${login?`
+    <form id="login-form" novalidate>
+      <div class="field"><label>رقم الهاتف <span class="req">*</span></label>
+        <input type="tel" name="phone" placeholder="8 أرقام" inputmode="numeric" autocomplete="username" required></div>
+      <div class="field"><label>كلمة السر <span class="req">*</span></label>
+        <input type="password" name="password" placeholder="••••" autocomplete="current-password" required></div>
+      <button type="submit" class="btn btn-primary">دخول</button>
+    </form>`:`
+    <form id="register-form" novalidate>
+      <div class="field"><label>الاسم <span class="req">*</span></label>
+        <input type="text" name="name" placeholder="مثال: أحمد محمد" autocomplete="name" required></div>
+      <div class="field"><label>رقم الهاتف <span class="req">*</span></label>
+        <input type="tel" name="phone" placeholder="8 أرقام" inputmode="numeric" maxlength="8" required></div>
+      <div class="field"><label>كلمة السر <span class="req">*</span></label>
+        <input type="password" name="password" placeholder="4 أرقام" inputmode="numeric" maxlength="4" autocomplete="new-password" required></div>
+      <button type="submit" class="btn btn-primary">إرسال طلب التسجيل</button>
+      <div class="hint">يتم تفعيل حسابك بعد موافقة المشرف.</div>
+    </form>`}
+  </div></div>`;
+}
+function renderPending(u){
+  const rej = u.status==='rejected';
+  return `<div class="pending-screen"><div class="pending-card">
+    <svg viewBox="0 0 24 24" fill="none" stroke="${rej?'#dc2626':'#d97706'}" stroke-width="2"><circle cx="12" cy="12" r="10"/>${rej?'<line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>':'<polyline points="12 6 12 12 16 14"/>'}</svg>
+    <h2>${rej?'تم رفض طلبك':'طلبك قيد المراجعة'}</h2>
+    <p>${rej?'نأسف، لم يتم قبول تسجيلك.':'مرحباً '+esc(u.name)+'، سيتم تفعيل حسابك بعد موافقة المشرف.'}</p>
+    ${rej?'':'<button class="btn btn-primary" style="margin-bottom:10px" data-action="check-status">تحديث الحالة</button>'}
+    <button class="btn btn-ghost" data-action="logout">خروج</button></div></div>`;
+}
+
+/* ---------- ads ---------- */
+const ICON_CHECK = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
+const ICON_X = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+const EMPTY = t => `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 15h8M9 9h.01M15 9h.01"/></svg><p>${t}</p></div>`;
+const typeBadge = a => { const t=AD_TYPES[a.type]||{label:a.type,cls:'bp-blue'}; return `<span class="badge-pill ${t.cls}">${t.label}</span>`; };
+const statusBadge = a => { const x=AD_STATUS[a.status]; return x?`<span class="badge-pill ${x[1]}">${x[0]}</span>`:''; };
+const myAppFor = adId => state.apps.find(ap=>ap.announcement_id===adId && ap.user_id===state.user.id);
+
+/* mode: feed | mine | staff */
+function adCard(a, mode){
+  const mine = a.author_id===state.user.id;
+  let action = '';
+  if(mode==='feed' && !mine && state.user.role==='member'){
+    const ap = myAppFor(a.id);
+    if(!ap) action = `<button class="btn btn-primary btn-sm" data-action="interest" data-id="${a.id}">💬 تواصل</button>`;
+    else if(ap.status==='accepted') action = `<button class="btn btn-primary btn-sm" data-action="open-chat" data-id="${ap.id}">💬 فتح المحادثة</button>`;
+    else action = `<span class="badge-pill ${APP_STATUS[ap.status][1]}">${APP_STATUS[ap.status][0]}</span>`;
+  }
+  return `<div class="announcement">
+    <div class="ann-head"><div class="ann-title">${esc(a.title)}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${typeBadge(a)}${mode!=='feed'?statusBadge(a):''}</div></div>
+    <div class="ann-body">${esc(a.body)}</div>
+    <div class="ann-meta"><span>👤 ${esc(a.author_name||'—')}</span><span>🕐 ${fmtDate(a.created_at)}</span>${mine&&mode==='feed'?'<span class="badge-pill bp-blue">إعلانك</span>':''}</div>
+    ${action?`<div class="ann-actions">${action}</div>`:''}
+    ${mode==='staff'&&a.status==='pending'?`<div class="ann-actions">
+      <button class="btn btn-success btn-sm" data-action="ad-approve" data-id="${a.id}">${ICON_CHECK} قبول ونشر</button>
+      <button class="btn btn-danger btn-sm" data-action="ad-reject" data-id="${a.id}">${ICON_X} رفض</button></div>`:''}
+    ${mode==='mine'||(mode==='staff'&&a.status!=='pending')?`<div class="ann-actions">
+      ${mode==='mine'&&a.status==='approved'?`<button class="btn btn-primary btn-sm" data-action="ad-done" data-id="${a.id}">✔ تم</button>`:''}
+      <button class="btn btn-danger btn-sm" data-action="delete-ad" data-id="${a.id}">${ICON_X} حذف</button></div>`:''}
+  </div>`;
+}
+function feedAds(){
+  const q = normDigits(state.q).trim().toLowerCase();
+  return state.ads.filter(a=>a.status==='approved'
+    && (state.filter==='all' || a.type===state.filter)
+    && (!q || (a.title+' '+a.body+' '+(a.author_name||'')).toLowerCase().includes(q)));
+}
+const feedMode = () => isStaff(state.user) ? 'staff' : 'feed';
+function renderFeedList(){
+  const list = feedAds();
+  return list.length ? list.map(a=>adCard(a,feedMode())).join('') : EMPTY('لا توجد إعلانات مطابقة.');
+}
+function viewAds(){
+  const chips=[['all','الكل'],['hire','👷 مطلوب عامل'],['seek','🔍 أبحث عن عمل']];
+  return `<div class="card">
+    <div class="field" style="margin-bottom:10px"><input type="search" id="ad-search" placeholder="🔎 ابحث: وظيفة، مهنة، اسم..." value="${esc(state.q)}"></div>
+    <div class="chips">${chips.map(([k,l])=>`<button class="chip ${state.filter===k?'active':''}" data-action="ad-filter" data-filter="${k}">${l}</button>`).join('')}</div>
+    <div id="ads-list">${renderFeedList()}</div></div>`;
+}
+function viewHome(){
+  const ap = state.ads.filter(a=>a.status==='approved');
+  return `<div class="card"><div class="stats-grid">
+    <div class="stat"><div class="num">${ap.length}</div><div class="lbl">إعلانات منشورة</div></div>
+    <div class="stat"><div class="num">${ap.filter(a=>a.type==='hire').length}</div><div class="lbl">مطلوب عمال</div></div>
+    <div class="stat"><div class="num">${ap.filter(a=>a.type==='seek').length}</div><div class="lbl">باحثون عن عمل</div></div>
+    <div class="stat"><div class="num">${state.users.filter(u=>u.role==='member'&&u.status==='approved').length}</div><div class="lbl">أعضاء</div></div>
+  </div></div>` + viewAds();
+}
+function viewMyAds(){
+  const mine = state.ads.filter(a=>a.author_id===state.user.id);
+  return `<div class="card"><div class="card-title">➕ إضافة إعلان</div>
+    <form id="my-ad-form">
+      <div class="field"><label>نوع الإعلان <span class="req">*</span></label>
+        <select name="type" required>
+          <option value="hire">👷 مطلوب عامل (أحتاج عاملاً)</option>
+          <option value="seek">🔍 أبحث عن عمل</option>
+        </select></div>
+      <div class="field"><label>العنوان <span class="req">*</span></label>
+        <input type="text" name="title" placeholder="مثال: مطلوب بائع عطور" maxlength="120" required></div>
+      <div class="field"><label>التفاصيل <span class="req">*</span></label>
+        <textarea name="body" placeholder="المكان، الخبرة، الأجر..." maxlength="1500" required></textarea></div>
+      <button type="submit" class="btn btn-primary">إرسال للمراجعة</button>
+      <div class="hint">يظهر إعلانك بعد موافقة الإدارة. وعندما يهتم به أحد توافق الإدارة على التواصل بينكما فتتحدثان داخل المنصة أو عبر واتساب.</div>
+    </form></div>
+  <div class="card"><div class="card-title">إعلاناتي (${mine.length})</div>
+    ${mine.length?mine.map(a=>adCard(a,'mine')).join(''):EMPTY('لم تنشر إعلانات بعد.')}</div>`;
+}
+
+/* ---------- chats ---------- */
+function convInfo(ap){
+  const ad = adById(ap.announcement_id);
+  const iAmCustomer = ap.user_id===state.user.id;
+  const otherId = iAmCustomer ? (ad&&ad.author_id) : ap.user_id;
+  return { ad, iAmCustomer, other: userById(otherId) };
+}
+function viewChats(){
+  if(state.chatId) return viewChat();
+  const list = state.apps.filter(ap=>{
+    if(ap.user_id===state.user.id) return true;
+    const ad=adById(ap.announcement_id); return ad && ad.author_id===state.user.id && ap.status==='accepted';
+  });
+  return `<div class="card"><div class="card-title">💬 محادثاتي (${list.length})</div>
+    ${list.length?list.map(ap=>{
+      const {ad,iAmCustomer,other}=convInfo(ap);
+      const name = other?other.name:(iAmCustomer?(ad?ad.author_name:'—'):'—');
+      return `<div class="chat-item"><div style="min-width:0"><div style="font-weight:800">${esc(name||'—')}</div>
+        <div style="font-size:.8rem;color:#64748b">${esc(ad?ad.title:'إعلان')} • ${iAmCustomer?'أنت مهتم':'مهتم بإعلانك'}</div></div>
+        ${ap.status==='accepted'?`<button class="btn btn-primary btn-sm" data-action="open-chat" data-id="${ap.id}">فتح</button>`
+          :`<span class="badge-pill ${APP_STATUS[ap.status][1]}">${APP_STATUS[ap.status][0]}</span>`}</div>`;
+    }).join(''):EMPTY('لا محادثات بعد. اضغط «تواصل» على أي إعلان.')}</div>`;
+}
+function bubbles(){
+  const ap = state.apps.find(x=>x.id===state.chatId);
+  const items = [];
+  if(ap && ap.message) items.push({sender_id:ap.user_id, body:ap.message, created_at:ap.created_at});
+  state.msgs.forEach(m=>items.push(m));
+  if(!items.length) return EMPTY('ابدأ المحادثة أو ساوِم على السعر.');
+  return items.map(m=>`<div class="bubble ${m.sender_id===state.user.id?'me':'them'}">${esc(m.body)}<small>${fmtTime(m.created_at)}</small></div>`).join('');
+}
+function viewChat(){
+  const ap = state.apps.find(x=>x.id===state.chatId);
+  if(!ap){ state.chatId=null; return viewChats(); }
+  const {ad,other}=convInfo(ap);
+  const phone = other && /^[0-9]{8}$/.test(other.phone||'') ? other.phone : '';
+  return `<div class="card"><div class="chat-wrap">
+    <div class="chat-head">
+      <div><div style="font-weight:800">${esc(other?other.name:'—')}</div>
+        <div style="font-size:.8rem;color:#64748b">${esc(ad?ad.title:'')}</div></div>
+      <div style="display:flex;gap:6px">
+        ${phone?`<a class="btn btn-success btn-sm" href="https://wa.me/222${phone}" target="_blank" rel="noopener">واتساب <span dir="ltr">${phone}</span></a>`:''}
+        <button class="btn btn-ghost btn-sm" data-action="chat-back">رجوع</button></div></div>
+    <div class="chat-msgs" id="chat-msgs">${bubbles()}</div>
+    <form class="chat-form" id="chat-form"><input type="text" name="body" placeholder="اكتب رسالتك أو عرضك..." maxlength="1000" autocomplete="off" required>
+      <button type="submit" class="btn btn-primary">إرسال</button></form>
+  </div></div>`;
+}
+async function loadMsgs(){
+  if(!state.chatId) return;
+  const {data,error}=await sb.from('messages').select('*').eq('application_id',state.chatId).order('created_at');
+  if(error||!state.chatId) return;
+  const changed = JSON.stringify(data.map(m=>m.id))!==JSON.stringify(state.msgs.map(m=>m.id));
+  state.msgs = data;
+  const box=document.getElementById('chat-msgs');
+  if(box && changed){ box.innerHTML=bubbles(); box.scrollTop=box.scrollHeight; }
+}
+function startChat(id){
+  state.chatId=id; state.msgs=[]; stopChatPoll(); render();
+  loadMsgs().then(()=>{ const b=document.getElementById('chat-msgs'); if(b) b.scrollTop=b.scrollHeight; });
+  chatTimer=setInterval(loadMsgs,4000);
+}
+function stopChatPoll(){ if(chatTimer){ clearInterval(chatTimer); chatTimer=null; } }
+
+/* ---------- staff ---------- */
+function viewApprovals(){
+  const pu = canMembers(state.user) ? state.users.filter(u=>u.role==='member'&&u.status==='pending') : [];
+  const pads = state.ads.filter(a=>a.status==='pending');
+  const papps = state.apps.filter(ap=>ap.status==='pending');
+  const sec = (title,n,inner,empty) => `<div class="card" ${n?'style="border-color:#fde68a;background:#fffbeb"':''}><div class="card-title">${title} (${n})</div>${n?inner:EMPTY(empty)}</div>`;
+  return sec('👤 طلبات التسجيل',pu.length,pu.map(u=>`<div class="member-row">
+      <div class="avatar-ph">${esc((u.name||'؟').trim().charAt(0))}</div>
+      <div class="m-info"><div class="m-name">${esc(u.name)}</div><div class="m-meta">📞 <span dir="ltr">${esc(u.phone)}</span> • ${fmtDate(u.created_at)}</div></div>
+      <div class="m-actions"><button class="btn btn-success btn-sm" data-action="user-approve" data-id="${u.id}">${ICON_CHECK} قبول</button>
+      <button class="btn btn-danger btn-sm" data-action="user-reject" data-id="${u.id}">${ICON_X} رفض</button></div></div>`).join(''),'لا توجد طلبات تسجيل.')
+  + sec('📢 إعلانات جديدة',pads.length,pads.map(a=>adCard(a,'staff')).join(''),'لا توجد إعلانات معلّقة.')
+  + sec('🤝 طلبات التواصل (زبون ↔ صاحب الإعلان)',papps.length,papps.map(ap=>{
+      const ad=adById(ap.announcement_id), c=userById(ap.user_id);
+      return `<div class="announcement"><div class="ann-head"><div class="ann-title">${esc(ad?ad.title:'إعلان')}</div>${ad?typeBadge(ad):''}</div>
+        <div class="ann-meta"><span>🙋 الزبون: <b>${esc(c?c.name:'—')}</b>${c?` (<span dir="ltr">${esc(c.phone)}</span>)`:''}</span>
+          <span>👤 صاحب الإعلان: <b>${esc(ad?ad.author_name:'—')}</b></span></div>
+        ${ap.message?`<div class="ann-body" style="margin-top:8px">"${esc(ap.message)}"</div>`:''}
+        <div class="ann-actions"><button class="btn btn-success btn-sm" data-action="app-approve" data-id="${ap.id}">${ICON_CHECK} موافقة على التواصل</button>
+          <button class="btn btn-danger btn-sm" data-action="app-reject" data-id="${ap.id}">${ICON_X} رفض</button></div></div>`;
+    }).join(''),'لا توجد طلبات تواصل.');
+}
+function viewAllAds(){
+  const list = state.ads.filter(a=>a.status!=='pending');
+  return `<div class="card"><div class="card-title">كل الإعلانات (${list.length})</div>
+    ${list.length?list.map(a=>adCard(a,'staff')).join(''):EMPTY('لا إعلانات.')}</div>`;
+}
+function viewUsers(){
+  const list = state.users.filter(u=>u.role==='member'&&u.status!=='pending');
+  return `<div class="card"><div class="card-title">المستخدمون (${list.length})</div>
+    ${list.length?list.map(u=>`<div class="member-row">
+      <div class="avatar-ph">${esc((u.name||'؟').trim().charAt(0))}</div>
+      <div class="m-info"><div class="m-name">${esc(u.name)} ${u.status==='rejected'?'<span class="badge-pill bp-red">مرفوض</span>':''}</div>
+        <div class="m-meta">📞 <span dir="ltr">${esc(u.phone)}</span> • ${fmtDate(u.created_at)}</div></div>
+      <button class="btn btn-danger btn-sm" data-action="delete-user" data-id="${u.id}">${ICON_X} حذف</button></div>`).join(''):EMPTY('لا مستخدمين بعد.')}</div>`;
+}
+
+/* ---------- shell ---------- */
+function renderMain(){
+  const u=state.user, staff=isStaff(u);
+  const pendN = (canMembers(u)?state.users.filter(x=>x.role==='member'&&x.status==='pending').length:0)
+    + state.ads.filter(a=>a.status==='pending').length + state.apps.filter(ap=>ap.status==='pending').length;
+  const tabs = staff
+    ? [{id:'home',label:'الرئيسية'},{id:'approvals',label:'الموافقات',badge:pendN||null},{id:'all',label:'كل الإعلانات'}].concat(isAdmin(u)?[{id:'users',label:'المستخدمون'}]:[])
+    : [{id:'ads',label:'الإعلانات'},{id:'mine',label:'إعلاناتي'},{id:'chats',label:'المحادثات'}];
+  if(!tabs.find(t=>t.id===state.tab)) state.tab=tabs[0].id;
+  if(state.tab!=='chats'){ state.chatId=null; stopChatPoll(); }
+  const content = {ads:viewAds,home:viewHome,mine:viewMyAds,chats:viewChats,approvals:viewApprovals,all:viewAllAds,users:viewUsers}[state.tab]();
+  return `<header class="header"><div class="header-inner">
+    <div class="hdr-brand"><img class="hdr-icon" src="${ICON}" alt=""><h2>منصة عمل</h2></div>
+    <div class="hdr-user"><div><div class="uname">${esc(u.name)}</div><div class="urole">${isAdmin(u)?'المشرف':(staff?'مساعد':'عضو')}</div></div>
+      <button class="btn btn-ghost btn-sm" data-action="logout">خروج</button></div></div></header>
+  <div class="app"><div class="tabs">${tabs.map(t=>`<button class="tab ${state.tab===t.id?'active':''}" data-action="tab" data-tab="${t.id}">${esc(t.label)} ${t.badge?`<span class="badge">${t.badge}</span>`:''}</button>`).join('')}</div>
+  <div id="tab-content">${content}</div></div>`;
+}
+function render(){
+  const app=document.getElementById('app');
+  if(state.booting) return;
+  if(!state.user){ stopChatPoll(); app.innerHTML=renderAuth(); attachAuth(); return; }
+  if(state.user.status!=='approved'){ app.innerHTML=renderPending(state.user); return; }
+  app.innerHTML=renderMain(); attachMain();
+}
+function showModal(html){
+  const o=document.createElement('div'); o.className='modal-overlay'; o.innerHTML=`<div class="modal">${html}</div>`;
+  o.addEventListener('click',e=>{ if(e.target===o) o.remove(); }); document.body.appendChild(o); return o;
+}
+
+/* ---------- events ---------- */
+document.getElementById('app').addEventListener('click', async e=>{
+  const el=e.target.closest('[data-action]'); if(!el) return;
+  const a=el.dataset.action, id=el.dataset.id;
+  const run = async (p,okMsg)=>{ const {error}=await p; if(error) toast('خطأ: '+errMsg(error),'err'); else { if(okMsg) toast(okMsg,'ok'); await refresh(); } };
+  if(a==='auth-tab'){ state.authView=el.dataset.tab; render(); }
+  else if(a==='logout'){ await sb.auth.signOut(); }
+  else if(a==='check-status'){ await refresh(); }
+  else if(a==='tab'){ state.tab=el.dataset.tab; state.chatId=null; stopChatPoll(); await loadData(); render(); }
+  else if(a==='ad-filter'){ state.filter=el.dataset.filter; render(); }
+  else if(a==='user-approve'){ await run(sb.from('profiles').update({status:'approved'}).eq('id',id),'تم قبول العضو ✓'); }
+  else if(a==='user-reject'){ await run(sb.from('profiles').update({status:'rejected'}).eq('id',id),'تم الرفض'); }
+  else if(a==='ad-approve'){ await run(sb.from('announcements').update({status:'approved'}).eq('id',id),'تم النشر ✓'); }
+  else if(a==='ad-reject'){ await run(sb.from('announcements').update({status:'rejected'}).eq('id',id),'تم الرفض'); }
+  else if(a==='app-approve'){ await run(sb.from('applications').update({status:'accepted'}).eq('id',id),'تمت الموافقة على التواصل ✓'); }
+  else if(a==='app-reject'){ await run(sb.from('applications').update({status:'rejected'}).eq('id',id),'تم الرفض'); }
+  else if(a==='ad-done'){ if(confirm('تأكيد: تم الاتفاق وإخفاء الإعلان؟')) await run(sb.from('announcements').update({status:'done'}).eq('id',id),'تم ✓'); }
+  else if(a==='delete-ad'){ if(confirm('حذف الإعلان؟')) await run(sb.from('announcements').delete().eq('id',id),'تم الحذف'); }
+  else if(a==='delete-user'){ if(isAdmin(state.user)&&confirm('حذف المستخدم نهائياً مع إعلاناته؟')) await run(sb.rpc('admin_delete_user',{p_id:id}),'تم الحذف ✓'); }
+  else if(a==='open-chat'){ state.tab='chats'; startChat(id); }
+  else if(a==='chat-back'){ state.chatId=null; stopChatPoll(); render(); }
+  else if(a==='interest'){
+    const ad=adById(id); if(!ad) return;
+    const m=showModal(`<h3>💬 التواصل مع صاحب الإعلان</h3>
+      <p style="font-size:.88rem;color:#475569;margin-bottom:12px">${esc(ad.title)}</p>
+      <form id="interest-form"><div class="field"><label>رسالتك أو عرضك (اختياري)</label>
+        <textarea name="message" maxlength="500" placeholder="مثال: أنا مهتم، هل السعر قابل للتفاوض؟"></textarea></div>
+        <div class="hint" style="margin-top:0;margin-bottom:10px">سيتم إرسال طلبك للإدارة، وبعد موافقتها تبدأ المحادثة.</div>
+        <button type="submit" class="btn btn-primary">إرسال الطلب</button>
+        <button type="button" class="btn btn-ghost" onclick="this.closest('.modal-overlay').remove()">إلغاء</button></form>`);
+    m.querySelector('#interest-form').addEventListener('submit', async ev=>{
+      ev.preventDefault();
+      const {error}=await sb.from('applications').insert({announcement_id:id,user_id:state.user.id,message:ev.target.message.value.trim()});
+      if(error) toast('خطأ: '+errMsg(error),'err'); else { m.remove(); toast('تم إرسال طلبك للإدارة ✓','ok'); await refresh(); }
+    });
+  }
+});
+
+function attachAuth(){
+  const lf=document.getElementById('login-form');
+  if(lf) lf.addEventListener('submit', async e=>{
+    e.preventDefault();
+    const phone=normDigits(lf.phone.value).trim(), pw=normDigits(lf.password.value);
+    if(!phone||!pw){ toast('املأ الحقول','err'); return; }
+    const btn=lf.querySelector('button[type=submit]'); btn.disabled=true;
+    const {error}=await sb.auth.signInWithPassword({email:toEmail(phone),password:pw});
+    if(error){ toast(errMsg(error),'err'); btn.disabled=false; } else toast('تم الدخول ✓','ok');
+  });
+  const rf=document.getElementById('register-form');
+  if(rf) rf.addEventListener('submit', async e=>{
+    e.preventDefault();
+    const name=rf.name.value.trim(), phone=normDigits(rf.phone.value).trim(), pw=normDigits(rf.password.value);
+    if(!name){ toast('أدخل الاسم','err'); return; }
+    if(!/^[0-9]{8}$/.test(phone)){ toast('رقم الهاتف يجب أن يتكون من 8 أرقام','err'); return; }
+    if(!/^[0-9]{4}$/.test(pw)){ toast('كلمة السر يجب أن تتكون من 4 أرقام','err'); return; }
+    const btn=rf.querySelector('button[type=submit]'); btn.disabled=true;
+    const {error}=await sb.rpc('register_user',{p_name:name,p_phone:phone,p_password:pw});
+    if(error){ toast(errMsg(error),'err'); btn.disabled=false; return; }
+    const r=await sb.auth.signInWithPassword({email:toEmail(phone),password:pw});
+    if(r.error){ toast(errMsg(r.error),'err'); btn.disabled=false; } else toast('تم إرسال طلبك للمشرف ✓','ok');
+  });
+}
+function attachMain(){
+  const s=document.getElementById('ad-search');
+  if(s) s.addEventListener('input',()=>{ state.q=s.value; document.getElementById('ads-list').innerHTML=renderFeedList(); });
+  const f=document.getElementById('my-ad-form');
+  if(f) f.addEventListener('submit', async e=>{
+    e.preventDefault();
+    const title=f.title.value.trim(), body=f.body.value.trim(), type=f.type.value;
+    if(!title||!body){ toast('املأ الحقول','err'); return; }
+    const btn=f.querySelector('button[type=submit]'); btn.disabled=true;
+    const {error}=await sb.from('announcements').insert({type,title,body,author_id:state.user.id,status:'pending'});
+    if(error){ toast('خطأ: '+errMsg(error),'err'); btn.disabled=false; }
+    else { toast('تم إرسال إعلانك للمراجعة ✓','ok'); await refresh(); }
+  });
+  const cf=document.getElementById('chat-form');
+  if(cf){
+    const box=document.getElementById('chat-msgs'); if(box) box.scrollTop=box.scrollHeight;
+    cf.addEventListener('submit', async e=>{
+      e.preventDefault();
+      const body=cf.body.value.trim(); if(!body) return;
+      cf.body.value='';
+      const {error}=await sb.from('messages').insert({application_id:state.chatId,sender_id:state.user.id,body});
+      if(error) toast('تعذر الإرسال: '+errMsg(error),'err'); else await loadMsgs();
+    });
+  }
+}
+
+/* ---------- boot ---------- */
+setTimeout(()=>{ if(state.booting){ state.booting=false; render(); } }, 6000);
+sb.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_IN' && state.user && session && session.user.id===state.user.id) return;
+  if(event==='INITIAL_SESSION'||event==='SIGNED_IN'||event==='SIGNED_OUT') setTimeout(()=>handleSession(session),0);
+});
+</script>
+</body>
+</html>
